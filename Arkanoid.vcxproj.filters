@@ -63,6 +63,15 @@
     <ClCompile Include="Arkanoid\Source\Game\GameObject\Paddle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\GameObject\Ball.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Engine\Graphics\Models\CircleModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Engine\Graphics\Models\BaseModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h">
@@ -111,6 +120,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Paddle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\GameObject\Ball.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\CircleModel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\BaseModel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
