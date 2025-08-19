@@ -5,6 +5,7 @@
 #include "../Input/InputManager.h"
 #include "../../Game/Game.h"
 #include "../../Game/GameConfig.h"
+#include  <stdexcept>
 
 System::System(HINSTANCE hInstance)
     : 
@@ -25,6 +26,16 @@ System::System(HINSTANCE hInstance)
     // Create the game class. This will in turn create the renderer and other components.
     // The constructor of Game will handle all necessary initializations.
     m_game = std::make_unique<Game>(m_hwnd, m_input.get(), screenWidth, screenHeight);
+
+    // Initialize the high-resolution timer.
+    if (!QueryPerformanceFrequency(&m_frequency))
+    {
+        // This should not happen on a modern system.
+        throw std::runtime_error("High-resolution performance counter not supported.");
+    }
+    // Get the initial time for the first frame.
+    QueryPerformanceCounter(&m_lastFrameTime);
+
 }
 
 // The destructor is now responsible for cleanup.
@@ -85,6 +96,19 @@ void System::Run()
 
 bool System::Frame()
 {
+    // --- deltaTime ---
+    LARGE_INTEGER currentTime;
+    QueryPerformanceCounter(&currentTime); // Get current time
+
+    // Calculate the tick difference between the current frame and the previous one.
+    long long ticksElapsed = currentTime.QuadPart - m_lastFrameTime.QuadPart;
+
+    // tick to seconds
+    m_deltaTime = static_cast<float>(ticksElapsed) / m_frequency.QuadPart;
+
+    // Update the time of the last frame for the next calculation
+    m_lastFrameTime = currentTime;
+
     // Check if the user pressed escape and wants to exit the application.
     if (m_input->IsKeyDown(VK_ESCAPE))
     {
@@ -92,7 +116,7 @@ bool System::Frame()
     }
 
     // Do the frame processing for the game.
-    return m_game->Frame();
+    return m_game->Frame(m_deltaTime);
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT umessage, WPARAM wparam, LPARAM lparam)

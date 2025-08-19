@@ -38,11 +38,14 @@ private:
     HINSTANCE m_hInstance;
     HWND m_hwnd;
 
+    //timer
+    LARGE_INTEGER m_frequency;
+    LARGE_INTEGER m_lastFrameTime;
+    float m_deltaTime;
+
     // Smart pointers for automatic memory management.
     std::unique_ptr<InputManager> m_input;
     std::unique_ptr<Game> m_game;
-
-
 
 };
 
