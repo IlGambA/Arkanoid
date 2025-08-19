@@ -1,0 +1,17 @@
+////////////////////////////////////////////////////////////////////////////////
+// Filename: CircleModel.h
+////////////////////////////////////////////////////////////////////////////////
+#pragma once
+
+#include "BaseModel.h"
+
+class CircleModel : public BaseModel
+{
+public:
+
+    CircleModel(ID3D11Device* device);
+    ~CircleModel() = default;
+
+private:
+    int m_segmentCount;
+};
