@@ -17,7 +17,8 @@ GameObject::GameObject(std::shared_ptr<BaseModel> model, ID3D11Device* device, I
     m_rotationZ{ 0.0f },
     m_isActive{ true }
 {
-    m_texture = std::make_unique<Texture>(device, deviceContext, textureFilename);
+    std::wstring wFilename(textureFilename.begin(), textureFilename.end());
+    m_texture = std::make_unique<Texture>(device, deviceContext, wFilename);
 }
 
 // Constructor for COLORED objects

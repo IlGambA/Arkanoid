@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#pragma comment(lib, "windowscodecs.lib")
+
 class Texture
 {
 private:
@@ -25,7 +27,7 @@ private:
 
 public:
     // Constructor loads the texture and throws an exception on failure.
-    Texture(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::string& filename);
+    Texture(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::wstring& filename);
     ~Texture() = default; // ComPtr and vector handle cleanup automatically.
 
     // Getter for the shader resource view.

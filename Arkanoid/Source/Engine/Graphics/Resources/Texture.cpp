@@ -2,106 +2,74 @@
 // Filename: Texture.cpp
 ////////////////////////////////////////////////////////////////////////////////
 #include "Texture.h"
-#include <fstream>
+#include <wincodec.h>
 #include <stdexcept>
-
-Texture::Texture(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::string& filename)
+#define HR(hr, msg) if(FAILED(hr)) { throw std::runtime_error(msg); }
+Texture::Texture(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::wstring& filename)
 {
-    HRESULT result;
-    // Load the Targa image data into a std::vector.
-    std::vector<unsigned char> targaData;
-    LoadTarga32Bit(filename, targaData);
+    Microsoft::WRL::ComPtr<IWICImagingFactory> wicFactory;
+    HR(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(wicFactory.GetAddressOf())), "Failed to create WIC factory.");
 
-    // Setup the description of the texture.
+    Microsoft::WRL::ComPtr<IWICBitmapDecoder> decoder;
+    HR(wicFactory->CreateDecoderFromFilename(filename.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad, decoder.GetAddressOf()), "Failed to create WIC decoder from file.");
+
+    Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> frame;
+    HR(decoder->GetFrame(0, frame.GetAddressOf()), "Failed to get WIC frame.");
+
+    UINT width, height;
+    HR(frame->GetSize(&width, &height), "Failed to get image size.");
+    m_width = static_cast<int>(width);
+    m_height = static_cast<int>(height);
+
+    // We need the image in a D3D11-compatible format. 32-bit RGBA is perfect.
+    WICPixelFormatGUID pixelFormat;
+    HR(frame->GetPixelFormat(&pixelFormat), "Failed to get pixel format.");
+
+    Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
+    HR(wicFactory->CreateFormatConverter(converter.GetAddressOf()), "Failed to create WIC format converter.");
+
+    BOOL canConvert = FALSE;
+    HR(converter->CanConvert(pixelFormat, GUID_WICPixelFormat32bppPBGRA, &canConvert), "Failed to check format conversion.");
+    if (!canConvert)
+    {
+        throw std::runtime_error("WIC cannot convert image to 32bpp PBGRA.");
+    }
+
+    HR(converter->Initialize(frame.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.f, WICBitmapPaletteTypeMedianCut), "Failed to initialize WIC converter.");
+
+    // Get the raw pixel data in the correct format.
+    UINT stride = width * 4; // 4 bytes per pixel (RGBA)
+    UINT bufferSize = stride * height;
+    std::vector<BYTE> pixelBuffer(bufferSize);
+    HR(converter->CopyPixels(nullptr, stride, bufferSize, pixelBuffer.data()), "Failed to copy pixels using WIC.");
+
+    // --- Create the D3D11 Texture from the pixel data ---
     D3D11_TEXTURE2D_DESC textureDesc{};
-    textureDesc.Height = m_height;
-    textureDesc.Width = m_width;
-    textureDesc.MipLevels = 0; // Generate all mip levels.
+    textureDesc.Width = width;
+    textureDesc.Height = height;
+    textureDesc.MipLevels = 0; // Generate all mip levels
     textureDesc.ArraySize = 1;
-    textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    textureDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM; // Standard 32-bit format
     textureDesc.SampleDesc.Count = 1;
-    textureDesc.SampleDesc.Quality = 0;
     textureDesc.Usage = D3D11_USAGE_DEFAULT;
     textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
     textureDesc.CPUAccessFlags = 0;
     textureDesc.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;
 
-    // Create the empty texture.
-    result = device->CreateTexture2D(&textureDesc, nullptr, m_texture.GetAddressOf());
-    if (FAILED(result)) { throw std::runtime_error("CreateTexture2D Error in Texture Class"); }
+    HR(device->CreateTexture2D(&textureDesc, nullptr, m_texture.GetAddressOf()), "Failed to create D3D11 texture.");
 
+    // Copy the image data into the texture
+    deviceContext->UpdateSubresource(m_texture.Get(), 0, nullptr, pixelBuffer.data(), stride, 0);
 
-    // Set the row pitch of the targa image data.
-    unsigned int rowPitch = (m_width * 4) * sizeof(unsigned char);
-
-    // Copy the targa image data into the texture.
-    deviceContext->UpdateSubresource(m_texture.Get(), 0, nullptr, targaData.data(), rowPitch, 0);
-
-    // Setup the shader resource view description.
+    // Create the shader resource view
     D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc{};
     srvDesc.Format = textureDesc.Format;
     srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Texture2D.MostDetailedMip = 0;
-    srvDesc.Texture2D.MipLevels = -1; // Use all mip levels.
+    srvDesc.Texture2D.MipLevels = -1; // Use all mip levels
 
-    // Create the shader resource view for the texture.
-    result = device->CreateShaderResourceView(m_texture.Get(), &srvDesc, m_textureView.GetAddressOf());
-    if (FAILED(result)) { throw std::runtime_error("CreateShaderResourceView Error in Texture Class"); }
-    // Generate mipmaps for this texture.
+    HR(device->CreateShaderResourceView(m_texture.Get(), &srvDesc, m_textureView.GetAddressOf()), "Failed to create shader resource view.");
+
+    // Generate mipmaps for better quality when scaling down
     deviceContext->GenerateMips(m_textureView.Get());
-}
-
-void Texture::LoadTarga32Bit(const std::string& filename, std::vector<unsigned char>& targaData)
-{
-    std::ifstream file(filename, std::ios::binary);
-    if (!file)
-    {
-        throw std::runtime_error("Could not open Targa file: " + filename);
-    }
-
-    TargaHeader targaFileHeader;
-    file.read(reinterpret_cast<char*>(&targaFileHeader), sizeof(TargaHeader));
-    if (!file)
-    {
-        throw std::runtime_error("Error reading Targa header for file: " + filename);
-    }
-
-    m_width = targaFileHeader.width;
-    m_height = targaFileHeader.height;
-    int bpp = targaFileHeader.bpp;
-
-    if (bpp != 32)
-    {
-        throw std::runtime_error("Targa file is not 32-bit: " + filename);
-    }
-
-    int imageSize = m_width * m_height * 4;
-    std::vector<unsigned char> targaImage(imageSize);
-
-    file.read(reinterpret_cast<char*>(targaImage.data()), imageSize);
-    if (!file)
-    {
-        throw std::runtime_error("Error reading Targa image data for file: " + filename);
-    }
-
-    targaData.resize(imageSize);
-
-    int index = 0;
-    int k = (m_width * m_height * 4) - (m_width * 4);
-
-    // Targa format is stored upside down and in BGR order, so we need to convert it to RGBA.
-    for (int j = 0; j < m_height; j++)
-    {
-        for (int i = 0; i < m_width; i++)
-        {
-            targaData[index + 0] = targaImage[k + 2]; // Red
-            targaData[index + 1] = targaImage[k + 1]; // Green
-            targaData[index + 2] = targaImage[k + 0]; // Blue
-            targaData[index + 3] = targaImage[k + 3]; // Alpha
-
-            k += 4;
-            index += 4;
-        }
-        k -= (m_width * 8);
-    }
 }

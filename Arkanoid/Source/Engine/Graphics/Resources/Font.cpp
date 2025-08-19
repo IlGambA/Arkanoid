@@ -2,6 +2,7 @@
 // Filename: Font.cpp
 ////////////////////////////////////////////////////////////////////////////////
 #include "Font.h"
+#include "Texture.h"
 #include <fstream>
 #include <stdexcept>
 
@@ -15,7 +16,8 @@ Font::Font(ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::
 
     // Load the font data and the font texture.
     LoadFontData(fontFilename);
-    m_texture = std::make_unique<Texture>(device, deviceContext, textureFilename);
+    std::wstring wTextureFilename(textureFilename.begin(), textureFilename.end());
+    m_texture = std::make_unique<Texture>(device, deviceContext, wTextureFilename);
 }
 
 void Font::LoadFontData(const std::string& filename)

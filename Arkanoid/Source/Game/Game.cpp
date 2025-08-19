@@ -67,7 +67,7 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     m_textureShader = std::make_unique<TextureShader>(d3dDevice, hwnd, L"./Assets/Shaders/texture.hlsl");
 
     // Create and initialize the font object.
-    m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font01.txt", "./Assets/Textures/font01.tga");
+    m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font01.txt", "./Assets/Textures/font01.png");
    
     //Text to show
     std::string text1 = m_d3dRenderer->GetVideoCardInfo();
@@ -94,7 +94,9 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     //PADDLE
     m_paddle = std::make_unique<Paddle>(
         m_quadModel,
-        GameConfig::PADDLE_COLOR
+        d3dDevice,
+        d3dDeviceContext,
+        "./Assets/Textures/paddle.png"
     );
 
     //BALL

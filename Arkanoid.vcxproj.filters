@@ -45,9 +45,6 @@
     <ClCompile Include="Arkanoid\Source\Game\Text.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Arkanoid\Source\Engine\Graphics\Models\Bitmap.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Arkanoid\Source\Engine\Graphics\Shaders\FontShader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -101,9 +98,6 @@
     <ClInclude Include="Arkanoid\Source\Game\Text.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\Bitmap.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Arkanoid\Source\Engine\Graphics\Shaders\FontShader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -133,8 +127,12 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Arkanoid\Assets\Textures\font01.tga" />
-    <Image Include="Arkanoid\Assets\Textures\stone01.tga" />
+    <Image Include="Arkanoid\Assets\Textures\font01.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Arkanoid\Assets\Textures\paddle.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <None Include="Arkanoid\Assets\Shaders\font.hlsl" />
