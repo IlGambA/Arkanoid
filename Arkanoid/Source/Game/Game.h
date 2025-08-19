@@ -10,9 +10,13 @@
 class D3D11Renderer;
 class Camera;
 class FontShader;
+class ColorShader;
+class TextureShader;
 class Font;
 class Text;
 class InputManager;
+class QuadModel;
+class Paddle;
 
 // Windows-specific forward declaration
 struct HWND__;
@@ -25,7 +29,7 @@ public:
     ~Game(); // All resources are managed by smart pointers.
 
     // Executes the logic for a single frame.
-    bool Frame();
+    bool Frame(float deltaTime);
 
     void OnResize(int newWidth, int newHeight);
 
@@ -39,10 +43,17 @@ private:
     // Smart pointers for all engine components.
     std::unique_ptr<D3D11Renderer> m_d3dRenderer;
     std::unique_ptr<Camera> m_camera;
+    
     std::unique_ptr<FontShader> m_fontShader;
+    std::unique_ptr<ColorShader> m_colorShader;
+    std::unique_ptr<TextureShader> m_textureShader;
+    
     std::unique_ptr<Font> m_font;
     std::unique_ptr<Text> m_textString1;
     std::unique_ptr<Text> m_textString2;
+
+    std::shared_ptr<QuadModel> m_quadModel;
+    std::unique_ptr<Paddle> m_paddle;
 
     DirectX::XMINT2 m_screenDimension;
 
