@@ -24,6 +24,7 @@ namespace GameConfig
     constexpr float SCREEN_DEPTH = 1000.0f;
     constexpr float SCREEN_NEAR = 0.3f;
 
+
     //-----------------------------------------------------------------------------
     // Gameplay - Paddle
     //-----------------------------------------------------------------------------
@@ -57,5 +58,36 @@ namespace GameConfig
     //-----------------------------------------------------------------------------
     constexpr float BALL_SIZE = 40.0f;
     constexpr DirectX::XMFLOAT2 BALL_INITIAL_VELOCITY = { 100.0f, 600.0f };
+    constexpr int BALL_LIFE = 3;
+
+    //-----------------------------------------------------------------------------
+    // Gameplay - Brick
+    //-----------------------------------------------------------------------------
+    constexpr DirectX::XMFLOAT2 BRICK_SIZE(
+        {
+            150.0f, //X size
+            25.0f   //Y size
+        }
+    );
+
+    //-----------------------------------------------------------------------------
+    // Generate Blocks
+    //-----------------------------------------------------------------------------
+    constexpr int BRICK_ROWS = 2;
+    constexpr int BRICK_COLS = 3;
+
+    // Space in pixels from the top edge of the screen to the first row of bricks
+    constexpr float GRID_MARGIN_TOP = 100.0f;
+    // Percentage of the screen width that the grid should occupy (0.0 to 1.0)
+    constexpr float GRID_HORIZONTAL_COVERAGE = 0.9f;
+    // Percentage of the screen height that the grid should occupy (0.0 to 1.0)
+    constexpr float GRID_VERTICAL_COVERAGE = 0.5f;
+    // Brick proportions (Width = Height * AspectRatio)
+    constexpr float BRICK_ASPECT_RATIO = 3.0f;
+    // Maximum size a brick can reach, to prevent it from becoming huge
+    constexpr float MAX_BRICK_WIDTH = 150.0f;
+    // Percentage of a brick's "slot" dedicated to spacing (0.0 to 1.0)
+    constexpr float PADDING_RATIO = 0.2f;
+
 
 }

@@ -20,7 +20,8 @@ Ball::Ball(std::shared_ptr<CircleModel> model, ID3D11Device* device, ID3D11Devic
         { GameConfig::BALL_SIZE,GameConfig::BALL_SIZE }
     ),
     m_velocity{ GameConfig::BALL_INITIAL_VELOCITY }, // get initial speed from config
-    m_ballLaunched{ false } // ball starts stationary
+    m_ballLaunched{ false }, // ball starts stationary
+    m_life {GameConfig::BALL_LIFE}
 {
 }
 
@@ -33,7 +34,8 @@ Ball::Ball(std::shared_ptr<CircleModel> model, DirectX::XMFLOAT4 color)
         { GameConfig::BALL_SIZE,GameConfig::BALL_SIZE }
     ),
     m_velocity{ GameConfig::BALL_INITIAL_VELOCITY },
-    m_ballLaunched{ false }
+    m_ballLaunched{ false },
+    m_life{ GameConfig::BALL_LIFE }
 {
 }
 
@@ -87,6 +89,7 @@ void Ball::Update(float deltaTime, InputManager* input)
     // Game over condition - ball fell below bottom boundary
     if (m_position.y <= bottomBorder)
     {
+        m_life -= 1;
         Reset(); // respawn ball for next attempt
     }
 }
