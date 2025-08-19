@@ -59,3 +59,7 @@ int GameObject::GetIndexCount() const
 {
     return m_model ? m_model->GetIndexCount() : 0;
 }
+
+void GameObject::OnCollision(GameObject& otherObject)
+{
+}

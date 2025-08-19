@@ -56,6 +56,8 @@ public:
     Texture* GetTexture() const { return m_texture.get(); }
     DirectX::XMFLOAT4 GetColor() const { return m_color; }
     int GetIndexCount() const;
+    
+    virtual void OnCollision(GameObject& otherObject);
 
 protected:
     // Transform properties
