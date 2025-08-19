@@ -50,6 +50,8 @@ namespace GameConfig
         }
     );
     constexpr float PADDLE_SPEED = 600.0f;
+    constexpr float PADDLE_MAX_BOUNCE_ANGLE = 60.0f;
+
     //-----------------------------------------------------------------------------
     // Gameplay - Ball
     //-----------------------------------------------------------------------------

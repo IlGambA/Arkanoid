@@ -7,6 +7,7 @@
 
 class InputManager;
 class QuadModel;
+class Ball;
 
 class Paddle : public GameObject
 {
@@ -30,9 +31,12 @@ public:
     float GetSpeed() const { return m_speed; };
 
 	void Reset();
+    void OnCollision(GameObject& otherObject) override;
 
 private:
 	float m_speed;
 	void HandleMovement(float deltaTime, InputManager* input);
-
+   
+    // Calculate new velocity vector for ball based on where it hits the paddle
+    DirectX::XMFLOAT2 GetReboundVelocity(Ball& ball) const;
 };
