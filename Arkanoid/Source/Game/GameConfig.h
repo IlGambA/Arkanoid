@@ -50,6 +50,10 @@ namespace GameConfig
         }
     );
     constexpr float PADDLE_SPEED = 600.0f;
-
+    //-----------------------------------------------------------------------------
+    // Gameplay - Ball
+    //-----------------------------------------------------------------------------
+    constexpr float BALL_SIZE = 40.0f;
+    constexpr DirectX::XMFLOAT2 BALL_INITIAL_VELOCITY = { 100.0f, 600.0f };
 
 }
