@@ -51,6 +51,18 @@
     <ClCompile Include="Arkanoid\Source\Engine\Graphics\Shaders\FontShader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\GameObject\GameObject.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Engine\Graphics\Shaders\ColorShader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Engine\Graphics\Models\QuadModel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\GameObject\Paddle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h">
@@ -89,6 +101,18 @@
     <ClInclude Include="Arkanoid\Source\Game\GameConfig.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\GameObject\GameObject.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Engine\Graphics\Shaders\ColorShader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\QuadModel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\GameObject\Paddle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Arkanoid\Assets\Textures\font01.tga" />
@@ -97,6 +121,7 @@
   <ItemGroup>
     <None Include="Arkanoid\Assets\Shaders\font.hlsl" />
     <None Include="Arkanoid\Assets\Shaders\texture.hlsl" />
+    <None Include="Arkanoid\Assets\Shaders\color.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Arkanoid\Assets\Fonts\font01.txt" />

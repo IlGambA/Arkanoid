@@ -16,7 +16,8 @@ namespace GameConfig
     constexpr int WINDOW_HEIGHT = 1080;
     constexpr int WINDOW_POS_X = -1;
     constexpr int WINDOW_POS_Y = -1;
-
+    constexpr float VIRTUAL_WIDTH = 1600.0f;
+    constexpr float VIRTUAL_HEIGHT = 900.0f;
     //-----------------------------------------------------------------------------
     // Graphics Settings
     //-----------------------------------------------------------------------------
@@ -24,10 +25,31 @@ namespace GameConfig
     constexpr float SCREEN_NEAR = 0.3f;
 
     //-----------------------------------------------------------------------------
-    // Impostazioni del Mondo di Gioco Virtuale
+    // Gameplay - Paddle
     //-----------------------------------------------------------------------------
-    // Tutta la logica di gioco opererà in questo spazio di coordinate fisso.
-    // Questo garantisce che il gameplay sia consistente a qualsiasi risoluzione.
-    constexpr float VIRTUAL_WIDTH = 1600.0f;
-    constexpr float VIRTUAL_HEIGHT = 900.0f;
+    constexpr DirectX::XMFLOAT2 PADDLE_SIZE(
+        { 
+            200.0f, //X size
+            25.0f   //Y size
+        }
+    );
+    
+    constexpr DirectX::XMFLOAT2 PADDLE_POSITION(
+        {
+            0,                          //X size
+            -VIRTUAL_HEIGHT / 2 + 100   //Y size
+        }
+    );
+
+    constexpr DirectX::XMFLOAT4 PADDLE_COLOR (
+        { 
+            1.0f,   //R
+            0.0f,   //G
+            0.0f,   //B
+            1.0f    //Alpha
+        }
+    );
+    constexpr float PADDLE_SPEED = 600.0f;
+
+
 }

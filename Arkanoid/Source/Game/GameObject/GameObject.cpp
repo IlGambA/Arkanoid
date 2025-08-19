@@ -11,11 +11,11 @@ using namespace DirectX;
 GameObject::GameObject(std::shared_ptr<QuadModel> model, ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::string& textureFilename, XMFLOAT2 position, XMFLOAT2 size)
     : 
     m_model{ model },
+    m_color{ 0,0,0,0 },
     m_position{ position },
     m_size{ size },
     m_rotationZ{ 0.0f },
-    m_isActive{true},
-    m_color({ 0,0,0,0 }) // Color is irrelevant
+    m_isActive{ true }
 {
     m_texture = std::make_unique<Texture>(device, deviceContext, textureFilename);
 }
@@ -23,20 +23,20 @@ GameObject::GameObject(std::shared_ptr<QuadModel> model, ID3D11Device* device, I
 // Constructor for COLORED objects
 GameObject::GameObject(std::shared_ptr<QuadModel> model, XMFLOAT4 color, XMFLOAT2 position, XMFLOAT2 size)
     : 
-    m_model(model),
-    m_color(color),
-    m_position(position),
-    m_size(size),
-    m_rotationZ(0.0f),
-    m_isActive(true),
-    m_texture(nullptr) // No texture
-   
+    m_model{ model },
+    m_color{ color },
+    m_position{ position },
+    m_size{ size },
+    m_rotationZ{ 0.0f },
+    m_isActive{ true },
+    m_texture{ nullptr } // No texture
 {
 }
 
-void GameObject::Update(float deltaTime)
+GameObject::~GameObject() = default;
+
+void GameObject::Update(float deltaTime, InputManager* input)
 {
-    // Base implementation is empty.
 }
 
 void GameObject::Render(ID3D11DeviceContext* deviceContext)

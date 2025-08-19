@@ -14,6 +14,7 @@ class Texture;
 class D3D11Renderer;
 class TextureShader;
 class ColorShader;
+class InputManager;
 
 class GameObject
 {
@@ -36,10 +37,11 @@ public:
         DirectX::XMFLOAT2 size = { 100.0f, 100.0f }
     );
 
-    virtual ~GameObject() = default;
+    virtual ~GameObject();
 
-    virtual void Update(float deltaTime);
+    virtual void Update(float deltaTime, InputManager* input);
     void Render(ID3D11DeviceContext* deviceContext);
+   
     DirectX::XMMATRIX GetWorldMatrix() const;
 
     // --- Getters and Setters ---
