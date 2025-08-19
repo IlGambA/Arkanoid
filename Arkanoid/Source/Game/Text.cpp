@@ -8,11 +8,15 @@
 
 using namespace DirectX;
 
-Text::Text(ID3D11Device* device, ID3D11DeviceContext * deviceContext, int maxLength, Font* font, const std::string& initialText, int posX, int posY, Alignment alignment, XMFLOAT3 color)
+Text::Text(ID3D11Device* device, ID3D11DeviceContext * deviceContext, int maxLength, Font* font, const std::string& initialText, float posX, float posY, Alignment alignment, XMFLOAT3 color)
     : 
     m_maxLength{ maxLength },
     m_vertexCount{ 0 },
-    m_indexCount{ 0 }
+    m_indexCount{ 0 },
+    m_text{ initialText },
+    m_position{ posX,posY },
+    m_alignment{ alignment },
+    m_color{ color }
 {
     // Calculate vertex and index counts based on max length. Each character is a quad (6 vertices).
     m_vertexCount = 6 * m_maxLength;
@@ -22,7 +26,7 @@ Text::Text(ID3D11Device* device, ID3D11DeviceContext * deviceContext, int maxLen
     InitializeBuffers(device);
 
     // Set the initial text, position, and color.
-    UpdateText(deviceContext, font, initialText, posX, posY, alignment, color);
+    UpdateText(deviceContext, font, m_text, m_position.x, m_position.y, m_alignment, m_color);
 }
 
 void Text::InitializeBuffers(ID3D11Device* device)
@@ -61,7 +65,7 @@ void Text::InitializeBuffers(ID3D11Device* device)
     if (FAILED(result)) { throw std::runtime_error("DirectX Error in Text Class"); }
 }
 
-void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text, int posX, int posY, Alignment alignment, XMFLOAT3 color)
+void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text, float posX, float posY, Alignment alignment, XMFLOAT3 color)
 {
     HRESULT result;
     if (text.length() > m_maxLength)
@@ -133,4 +137,11 @@ void Text::Render(ID3D11DeviceContext* deviceContext)
 
     // Set the primitive topology.
     deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+}
+
+void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text)
+{
+    if (text == m_text) return;
+    m_text = text;
+    UpdateText(deviceContext, font, m_text, m_position.x,m_position.y, m_alignment, m_color);
 }
