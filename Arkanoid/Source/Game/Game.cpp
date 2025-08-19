@@ -13,13 +13,38 @@
 #include "../Engine/Graphics/Resources/Font.h"
 
 #include "../Engine/Graphics/Models/QuadModel.h"
+#include "../Engine/Graphics/Models/CircleModel.h"
 
 #include "../Engine/Input/InputManager.h"
+
 #include "Text.h"
 
 #include "GameObject/Paddle.h"
+#include "GameObject/Ball.h"
 
 using namespace DirectX;
+
+bool CheckCollisionCircleAABB(const Ball& ball, const GameObject& box)
+{
+    // Coordinates of the center of the ball and its radius
+    DirectX::XMFLOAT2 ballCenter = ball.GetPosition();
+    float ballRadius = ball.GetSize().x / 2.0f; // the scale is the diameter
+
+    // Coordinates of the center of the box and its half-dimensions
+    DirectX::XMFLOAT2 boxCenter = box.GetPosition();
+    DirectX::XMFLOAT2 boxHalfSize = { box.GetSize().x / 2.0f, box.GetSize().y / 2.0f };
+
+    // Find the closest point on the box to the center of the ball
+    float closestX = (std::max)(boxCenter.x - boxHalfSize.x, (std::min)(ballCenter.x, boxCenter.x + boxHalfSize.x));
+    float closestY = (std::max)(boxCenter.y - boxHalfSize.y, (std::min)(ballCenter.y, boxCenter.y + boxHalfSize.y));
+
+    // Calculate the distance between this point and the center of the ball
+    float distanceX = ballCenter.x - closestX;
+    float distanceY = ballCenter.y - closestY;
+
+    // If the squared distance is less than the squared radius, collision
+    return (distanceX * distanceX + distanceY * distanceY) < (ballRadius * ballRadius);
+}
 
 Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     : 
@@ -63,11 +88,19 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
 
     //Model for paddle
     m_quadModel = std::make_shared<QuadModel>(d3dDevice);
-    
+    m_circleModel = std::make_shared<CircleModel>(d3dDevice);
+
+
     //PADDLE
     m_paddle = std::make_unique<Paddle>(
         m_quadModel,
         GameConfig::PADDLE_COLOR
+    );
+
+    //BALL
+    m_ball = std::make_unique<Ball>(
+        m_circleModel, 
+        DirectX::XMFLOAT4({ 1,1,1,1 })
     );
 
 }
@@ -77,6 +110,10 @@ Game::~Game() = default;
 bool Game::Frame(float deltaTime)
 {
     m_paddle->Update(deltaTime, m_input);
+    m_ball->Update(deltaTime, m_input);
+    HandleBallLaunch();
+    HandleCollisions();
+
     return Render();
 }
 
@@ -117,39 +154,9 @@ bool Game::Render()
     m_fontShader->Render(m_d3dRenderer->GetDeviceContext(), m_textString1->GetIndexCount(), worldMatrix, viewMatrix, orthoMatrix,
         m_font->GetTexture(), m_textString1->GetPixelColor());
 
-      
-    if (m_paddle && m_paddle->IsActive())
-    {
-        // 1. Prepare the geometry (you already did this)
-        m_paddle->Render(m_d3dRenderer->GetDeviceContext());
-
-        // 2. Choose the correct shader and render
-        if (m_paddle->GetTexture()) // If it has a texture
-        {
-            // This part is not used for your current paddle, but it's here for completeness
-            m_textureShader->Render(
-                m_d3dRenderer->GetDeviceContext(),
-                m_paddle->GetIndexCount(),
-                m_paddle->GetWorldMatrix(),
-                viewMatrix,
-                orthoMatrix,
-                m_paddle->GetTexture()->GetTexture()
-            );
-        }
-        else // If it's a solid color object
-        {
-            // We need the ColorShader to draw it!
-            m_colorShader->Render(
-                m_d3dRenderer->GetDeviceContext(),
-                m_paddle->GetIndexCount(),
-                m_paddle->GetWorldMatrix(), // Use the paddle's specific world matrix
-                viewMatrix,
-                orthoMatrix,
-                m_paddle->GetColor()
-            );
-        }
-    }
-
+    // Render GameObject
+    RenderGameObject(m_paddle.get(), viewMatrix, orthoMatrix);
+    RenderGameObject(m_ball.get(), viewMatrix, orthoMatrix);
 
     // Restore the render states now that 2D rendering is complete.
     m_d3dRenderer->TurnZBufferOn();
@@ -159,4 +166,63 @@ bool Game::Render()
     m_d3dRenderer->EndScene();
 
     return true;
+}
+
+void Game::RenderGameObject(GameObject* gameObject, XMMATRIX viewMatrix, XMMATRIX orthoMatrix)
+{
+    if (gameObject && gameObject->IsActive())
+    {
+        //Prepare the geometry
+        gameObject->Render(m_d3dRenderer->GetDeviceContext());
+
+        //Choose the correct shader and render
+        if (gameObject->GetTexture()) // If it has a texture
+        {
+            // This part is not used for your current paddle, but it's here for completeness
+            m_textureShader->Render(
+                m_d3dRenderer->GetDeviceContext(),
+                gameObject->GetIndexCount(),
+                gameObject->GetWorldMatrix(),
+                viewMatrix,
+                orthoMatrix,
+                gameObject->GetTexture()->GetTexture()
+            );
+        }
+        else // If it's a solid color object
+        {
+            // Need the ColorShader to draw
+            m_colorShader->Render(
+                m_d3dRenderer->GetDeviceContext(),
+                gameObject->GetIndexCount(),
+                gameObject->GetWorldMatrix(),
+                viewMatrix,
+                orthoMatrix,
+                gameObject->GetColor()
+            );
+        }
+    }
+}
+
+void Game::HandleCollisions()
+{
+    // Ball vs Paddle
+    if (CheckCollisionCircleAABB(*m_ball, *m_paddle))
+    {
+        m_paddle->OnCollision(*m_ball);
+        m_ball->OnCollision(*m_paddle);
+    }
+}
+
+void Game::HandleBallLaunch()
+{
+    m_ball->UpdateLaunchState(m_input);
+    if (!m_ball->IsLaunched())
+    {
+        m_ball->SetPosition(
+            { 
+                m_paddle->GetPosition().x, 
+                m_paddle->GetPosition().y + (m_paddle->GetSize().y / 2.0f) + (m_ball->GetSize().y / 2.0f) 
+            }
+        );
+    }
 }

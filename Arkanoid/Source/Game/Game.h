@@ -15,8 +15,12 @@ class TextureShader;
 class Font;
 class Text;
 class InputManager;
+
 class QuadModel;
+class CircleModel;
+class GameObject;
 class Paddle;
+class Ball;
 
 // Windows-specific forward declaration
 struct HWND__;
@@ -37,6 +41,11 @@ private:
     // Renders the graphics for the current frame.
     bool Render();
 
+    void RenderGameObject(GameObject* gameObject, DirectX::XMMATRIX viewMatrix, DirectX::XMMATRIX orthoMatrix);
+    void HandleCollisions();
+    void HandleBallLaunch();
+
+
     // A non-owning pointer to the input manager. The System class owns it.
     InputManager* m_input;
 
@@ -53,7 +62,10 @@ private:
     std::unique_ptr<Text> m_textString2;
 
     std::shared_ptr<QuadModel> m_quadModel;
+    std::shared_ptr<CircleModel> m_circleModel;
+
     std::unique_ptr<Paddle> m_paddle;
+    std::unique_ptr<Ball> m_ball;
 
     DirectX::XMINT2 m_screenDimension;
 
