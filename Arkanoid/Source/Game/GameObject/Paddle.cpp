@@ -3,7 +3,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 #include "Paddle.h"
 #include "../GameConfig.h"
-
+#include "../../Engine/Graphics/Models/QuadModel.h"
 #include "../../Engine/Input/InputManager.h"
 
 

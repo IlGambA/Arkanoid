@@ -4,9 +4,9 @@
 #pragma once
 
 #include "GameObject.h"
-#include <memory>
 
 class InputManager;
+class QuadModel;
 
 class Paddle : public GameObject
 {
