@@ -2,13 +2,13 @@
 // Filename: GameObject.cpp
 ////////////////////////////////////////////////////////////////////////////////
 #include "GameObject.h"
-#include "../../Engine/Graphics/Models/QuadModel.h"
+#include "../../Engine/Graphics/Models/BaseModel.h"
 #include "../../Engine/Graphics/Resources/Texture.h"
 
 using namespace DirectX;
 
 // Constructor for TEXTURED objects
-GameObject::GameObject(std::shared_ptr<QuadModel> model, ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::string& textureFilename, XMFLOAT2 position, XMFLOAT2 size)
+GameObject::GameObject(std::shared_ptr<BaseModel> model, ID3D11Device* device, ID3D11DeviceContext* deviceContext, const std::string& textureFilename, XMFLOAT2 position, XMFLOAT2 size)
     : 
     m_model{ model },
     m_color{ 0,0,0,0 },
@@ -21,7 +21,7 @@ GameObject::GameObject(std::shared_ptr<QuadModel> model, ID3D11Device* device, I
 }
 
 // Constructor for COLORED objects
-GameObject::GameObject(std::shared_ptr<QuadModel> model, XMFLOAT4 color, XMFLOAT2 position, XMFLOAT2 size)
+GameObject::GameObject(std::shared_ptr<BaseModel> model, XMFLOAT4 color, XMFLOAT2 position, XMFLOAT2 size)
     : 
     m_model{ model },
     m_color{ color },

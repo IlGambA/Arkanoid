@@ -9,11 +9,8 @@
 #include <d3d11.h>
 
 // Forward declarations
-class QuadModel;
+class BaseModel;
 class Texture;
-class D3D11Renderer;
-class TextureShader;
-class ColorShader;
 class InputManager;
 
 class GameObject
@@ -21,7 +18,7 @@ class GameObject
 public:
     // Constructor for TEXTURED objects
     GameObject(
-        std::shared_ptr<QuadModel> model,
+        std::shared_ptr<BaseModel> model,
         ID3D11Device* device,
         ID3D11DeviceContext* deviceContext,
         const std::string& textureFilename,
@@ -31,7 +28,7 @@ public:
 
     // Constructor for COLORED objects
     GameObject(
-        std::shared_ptr<QuadModel> model,
+        std::shared_ptr<BaseModel> model,
         DirectX::XMFLOAT4 color,
         DirectX::XMFLOAT2 position = { 0.0f, 0.0f },
         DirectX::XMFLOAT2 size = { 100.0f, 100.0f }
@@ -70,7 +67,7 @@ protected:
     bool m_isActive;
 
     // Rendering components
-    std::shared_ptr<QuadModel> m_model;   // Shared geometry
+    std::shared_ptr<BaseModel> m_model;   // Shared geometry
     std::unique_ptr<Texture> m_texture;   // Optional texture
     DirectX::XMFLOAT4 m_color;            // Used if texture is null
 };
