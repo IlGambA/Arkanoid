@@ -9,10 +9,11 @@ using namespace DirectX;
 // Helper macro for HRESULT checking.
 #define HR(hr, msg) if(FAILED(hr)) { throw std::runtime_error(msg); }
 
-QuadModel::QuadModel(ID3D11Device* device)
+QuadModel::QuadModel(ID3D11Device* device) : BaseModel()
 {
-    // Create a 1x1 quad centered at the origin.
-    // The GameObject's world matrix will scale and translate it.
+    m_vertexCount = 4;
+    m_indexCount = 6;
+
     std::vector<VertexType> vertices =
     {
         { XMFLOAT3(-0.5f,  0.5f, 0.0f), XMFLOAT2(0.0f, 0.0f) }, // Top-left
@@ -42,13 +43,4 @@ QuadModel::QuadModel(ID3D11Device* device)
     D3D11_SUBRESOURCE_DATA indexData{};
     indexData.pSysMem = indices.data();
     HR(device->CreateBuffer(&indexBufferDesc, &indexData, m_indexBuffer.GetAddressOf()), "Failed to create index buffer for QuadModel.");
-}
-
-void QuadModel::Render(ID3D11DeviceContext* deviceContext)
-{
-    UINT stride = sizeof(VertexType);
-    UINT offset = 0;
-    deviceContext->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
-    deviceContext->IASetIndexBuffer(m_indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
-    deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 }
