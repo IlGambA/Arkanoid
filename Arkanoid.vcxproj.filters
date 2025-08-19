@@ -127,10 +127,10 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Arkanoid\Assets\Textures\font01.png">
+    <Image Include="Arkanoid\Assets\Textures\paddle.png">
       <Filter>Resource Files</Filter>
     </Image>
-    <Image Include="Arkanoid\Assets\Textures\paddle.png">
+    <Image Include="Arkanoid\Assets\Textures\font.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
@@ -138,8 +138,6 @@
     <None Include="Arkanoid\Assets\Shaders\font.hlsl" />
     <None Include="Arkanoid\Assets\Shaders\texture.hlsl" />
     <None Include="Arkanoid\Assets\Shaders\color.hlsl" />
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="Arkanoid\Assets\Fonts\font01.txt" />
+    <None Include="Arkanoid\Assets\Fonts\font.fnt" />
   </ItemGroup>
 </Project>

@@ -67,7 +67,7 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     m_textureShader = std::make_unique<TextureShader>(d3dDevice, hwnd, L"./Assets/Shaders/texture.hlsl");
 
     // Create and initialize the font object.
-    m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font01.txt", "./Assets/Textures/font01.png");
+    m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font.fnt", "./Assets/Textures/font.png");
    
     //Text to show
     std::string text1 = m_d3dRenderer->GetVideoCardInfo();
@@ -80,7 +80,7 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
         m_font.get(), 
         text1, 
         0, 
-        -static_cast<int>(GameConfig::VIRTUAL_HEIGHT/2 - 10), 
+        -static_cast<int>(GameConfig::VIRTUAL_HEIGHT/2-30), 
         Text::Alignment::Center,
         XMFLOAT3{ 0.0f, 1.0f, 0.0f }
     );

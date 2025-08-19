@@ -196,13 +196,11 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
     <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\BaseModel.h" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Arkanoid\Assets\Textures\font01.png" />
+    <Image Include="Arkanoid\Assets\Textures\font.png" />
     <Image Include="Arkanoid\Assets\Textures\paddle.png" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Arkanoid\Assets\Fonts\font01.txt" />
-  </ItemGroup>
-  <ItemGroup>
+    <None Include="Arkanoid\Assets\Fonts\font.fnt" />
     <None Include="Arkanoid\Assets\Shaders\font.hlsl">
       <FileType>Document</FileType>
     </None>

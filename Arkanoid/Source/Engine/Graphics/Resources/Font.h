@@ -7,6 +7,7 @@
 #include <directxmath.h>
 #include <memory>
 #include <vector>
+#include <map>
 #include <string>
 
 class Font
@@ -20,11 +21,18 @@ public:
     };
 
 private:
-    // Stores layout data for a single character.
-    struct FontType
+    struct CharDescriptor
     {
-        float left, right; // UV coordinates
-        int size;          // Pixel width
+        // UV coordinates on the texture
+        float u1, v1; // Top-left
+        float u2, v2; // Bottom-right
+
+        // Size of the character quad
+        float width, height;
+
+        // Positioning offsets
+        float xoffset, yoffset;
+        float xadvance;
     };
 
 public:
@@ -34,7 +42,7 @@ public:
 
     // Getters
     ID3D11ShaderResourceView* GetTexture() const { return m_texture->GetTexture(); }
-    int GetFontHeight() const { return static_cast<int>(m_fontHeight); }
+    int GetFontHeight() const { return static_cast<int>(m_lineHeight); }
 
     // Builds a vertex array for a given sentence.
     void BuildVertexArray(std::vector<VertexType>& vertices, const std::string& sentence, float drawX, float drawY);
@@ -48,9 +56,11 @@ private:
 
 private:
 
-    std::vector<FontType> m_fontData;
+    std::map<int, CharDescriptor> m_charMap;
     std::unique_ptr<Texture> m_texture;
 
-    float m_fontHeight;
-    int m_spaceSize;
+    float m_textureWidth;
+    float m_textureHeight;
+    float m_lineHeight;
+
 };
