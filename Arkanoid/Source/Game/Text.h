@@ -9,15 +9,21 @@
 class Text
 {
 public:
+    enum class Alignment
+    {
+        TopLeft,
+        Center
+    };
+
     // Constructor initializes the text object and its buffers.
-    Text(ID3D11Device* device, ID3D11DeviceContext* deviceContext, int maxLength, Font* font, const std::string& initialText, int posX, int posY, DirectX::XMFLOAT3 color);
+    Text(ID3D11Device* device, ID3D11DeviceContext* deviceContext, int maxLength, Font* font, const std::string& initialText, int posX, int posY, Alignment alignment, DirectX::XMFLOAT3 color);
     ~Text() = default;
 
     // Renders the text by setting the buffers to the input assembler.
     void Render(ID3D11DeviceContext* deviceContext);
 
     // Updates the text content, color, and position.
-    void UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text, int posX, int posY, DirectX::XMFLOAT3 color);
+    void UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text, int posX, int posY, Alignment alignment, DirectX::XMFLOAT3 color);
 
     // Getters
     int GetIndexCount() const { return m_indexCount; }

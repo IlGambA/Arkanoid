@@ -80,3 +80,31 @@ void Font::BuildVertexArray(std::vector<VertexType>& vertices, const std::string
         }
     }
 }
+
+float Font::GetSentenceWidth(const std::string& sentence) const
+{
+    float totalWidth = 0.0f;
+
+    for (char character : sentence)
+    {
+        int letter = static_cast<int>(character) - 32;
+
+        // Check for valid character index
+        if (letter < 0 || letter >= m_fontData.size())
+        {
+            continue; // Skip invalid characters
+        }
+
+        if (letter == 0) // space
+        {
+            totalWidth += m_spaceSize;
+        }
+        else
+        {
+            // Add the character's width plus a 1-pixel gap
+            totalWidth += m_fontData[letter].size + 1.0f;
+        }
+    }
+
+    return totalWidth;
+}

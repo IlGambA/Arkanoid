@@ -8,8 +8,7 @@
 
 using namespace DirectX;
 
-Text::Text(ID3D11Device* device, ID3D11DeviceContext * deviceContext, int maxLength,
-    Font* font, const std::string& initialText, int posX, int posY, XMFLOAT3 color)
+Text::Text(ID3D11Device* device, ID3D11DeviceContext * deviceContext, int maxLength, Font* font, const std::string& initialText, int posX, int posY, Alignment alignment, XMFLOAT3 color)
     : 
     m_maxLength{ maxLength },
     m_vertexCount{ 0 },
@@ -23,7 +22,7 @@ Text::Text(ID3D11Device* device, ID3D11DeviceContext * deviceContext, int maxLen
     InitializeBuffers(device);
 
     // Set the initial text, position, and color.
-    UpdateText(deviceContext, font, initialText, posX, posY, color);
+    UpdateText(deviceContext, font, initialText, posX, posY, alignment, color);
 }
 
 void Text::InitializeBuffers(ID3D11Device* device)
@@ -62,7 +61,7 @@ void Text::InitializeBuffers(ID3D11Device* device)
     if (FAILED(result)) { throw std::runtime_error("DirectX Error in Text Class"); }
 }
 
-void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text, int posX, int posY, XMFLOAT3 color)
+void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text, int posX, int posY, Alignment alignment, XMFLOAT3 color)
 {
     HRESULT result;
     if (text.length() > m_maxLength)
@@ -73,9 +72,32 @@ void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std:
     // Store the color of the sentence.
     m_pixelColor = XMFLOAT4(color.x, color.y, color.z, 1.0f);
 
-    // Calculate the screen-space draw coordinates.
-    float drawX = static_cast<float>(((GameConfig::VIRTUAL_WIDTH / 2.0f) * -1.0f) + posX);
-    float drawY = static_cast<float>((GameConfig::VIRTUAL_HEIGHT / 2.0f) - posY);
+    // Calculate text size in pixels
+    float textWidth = font->GetSentenceWidth(text);
+    float textHeight = static_cast<float>(font->GetFontHeight());
+
+    // Calculate offset based on alignment
+    float offsetX = 0.0f;
+    float offsetY = 0.0f;
+
+    switch (alignment)
+    {
+    case Alignment::Center:
+        offsetX = -textWidth / 2.0f;
+        offsetY = textHeight / 2.0f;
+        break;
+    case Alignment::TopLeft:
+    default:
+        break;
+    }
+
+    // Calculate the final coordinates of the drawing in virtual space
+    float drawX = posX + offsetX;
+    float drawY = posY + offsetY;
+
+    // Converts virtual world coordinates to rendering coordinates (-W/2, +W/2)
+    float finalDrawX = drawX;
+    float finalDrawY = drawY;
 
     // Use the Font class to build the vertex array.
     std::vector<Font::VertexType> vertices;

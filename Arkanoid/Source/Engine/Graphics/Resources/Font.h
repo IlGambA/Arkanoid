@@ -38,6 +38,9 @@ public:
 
     // Builds a vertex array for a given sentence.
     void BuildVertexArray(std::vector<VertexType>& vertices, const std::string& sentence, float drawX, float drawY);
+    
+    // Calculates the total pixel width of a sentence.
+    float GetSentenceWidth(const std::string& sentence) const;
 
 private:
     // Private helper to load the font layout data from a file.
