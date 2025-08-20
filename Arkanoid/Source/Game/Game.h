@@ -5,6 +5,8 @@
 
 #include <memory>
 #include <directxmath.h>
+#include <vector>
+#include <random>
 
 // Forward declarations 
 class D3D11Renderer;
@@ -21,6 +23,7 @@ class CircleModel;
 class GameObject;
 class Paddle;
 class Ball;
+class Brick;
 
 // Windows-specific forward declaration
 struct HWND__;
@@ -41,10 +44,16 @@ private:
     // Renders the graphics for the current frame.
     bool Render();
 
-    void RenderGameObject(GameObject* gameObject, DirectX::XMMATRIX viewMatrix, DirectX::XMMATRIX orthoMatrix);
+    void RenderGameObject(GameObject* gameObject, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix);
+    
+    void RenderText(const std::unique_ptr<Text>& text, const DirectX::XMMATRIX& worldMatrix, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix);
+    
     void HandleCollisions();
     void HandleBallLaunch();
 
+    void GenerateBricks(int rows, int cols);
+
+    void NextLevel();
 
     // A non-owning pointer to the input manager. The System class owns it.
     InputManager* m_input;
@@ -59,14 +68,19 @@ private:
     
     std::unique_ptr<Font> m_font;
     std::unique_ptr<Text> m_textString1;
-    std::unique_ptr<Text> m_textString2;
+    std::unique_ptr<Text> m_textBallLife;
+    std::unique_ptr<Text> m_textTotalScore;
 
     std::shared_ptr<QuadModel> m_quadModel;
     std::shared_ptr<CircleModel> m_circleModel;
 
     std::unique_ptr<Paddle> m_paddle;
     std::unique_ptr<Ball> m_ball;
+    std::vector<std::unique_ptr<Brick>> m_bricks;
 
     DirectX::XMINT2 m_screenDimension;
-
+    
+    std::mt19937 m_rng;
+    int m_ballLife = 0;
+    int m_totalScore;
 };

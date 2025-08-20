@@ -21,6 +21,7 @@
 
 #include "GameObject/Paddle.h"
 #include "GameObject/Ball.h"
+#include "GameObject/Bricks/Brick.h"
 
 using namespace DirectX;
 
@@ -49,8 +50,12 @@ bool CheckCollisionCircleAABB(const Ball& ball, const GameObject& box)
 Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     : 
     m_input{ input },
-    m_screenDimension{ screenWidth,screenHeight }
+    m_screenDimension{ screenWidth,screenHeight },
+    m_totalScore {0}
 {
+    std::random_device rd;
+    m_rng.seed(rd());
+
     // Create and initialize the Direct3D renderer object.
     m_d3dRenderer = std::make_unique<D3D11Renderer>(screenWidth, screenHeight, GameConfig::VSYNC_ENABLED, hwnd, GameConfig::FULL_SCREEN, GameConfig::SCREEN_DEPTH, GameConfig::SCREEN_NEAR);
     auto d3dDevice = m_d3dRenderer->GetDevice();
@@ -79,8 +84,8 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
         32, 
         m_font.get(), 
         text1, 
-        0, 
-        -static_cast<int>(GameConfig::VIRTUAL_HEIGHT/2-30), 
+        0.0f, 
+        -(GameConfig::VIRTUAL_HEIGHT/2.0f-30.0f), 
         Text::Alignment::Center,
         XMFLOAT3{ 0.0f, 1.0f, 0.0f }
     );
@@ -105,17 +110,59 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
         DirectX::XMFLOAT4({ 1,1,1,1 })
     );
 
+    m_ballLife = m_ball->GetLife();
+    std::string ballLife = "LIFE: " + std::to_string(m_ballLife);
+    m_textBallLife = std::make_unique<Text>(
+        d3dDevice,
+        d3dDeviceContext,
+        32,
+        m_font.get(),
+        ballLife,
+        -(GameConfig::VIRTUAL_WIDTH  / 2 - 100),
+        -(GameConfig::VIRTUAL_HEIGHT / 2 - 30),
+        Text::Alignment::Center,
+        XMFLOAT3{ 1.0f, 0.0f, 0.0f }
+    );
+
+
+    std::string totalScore = "SCORE: " + std::to_string(m_totalScore);
+    m_textTotalScore = std::make_unique<Text>(
+        d3dDevice,
+        d3dDeviceContext,
+        32,
+        m_font.get(),
+        totalScore,
+        (GameConfig::VIRTUAL_WIDTH / 2 - 150),
+        -(GameConfig::VIRTUAL_HEIGHT / 2 - 30),
+        Text::Alignment::Center,
+        XMFLOAT3{ 1.0f, 1.0f, 0.0f }
+    );
+
+
+    GenerateBricks(GameConfig::BRICK_ROWS, GameConfig::BRICK_COLS);
 }
 
 Game::~Game() = default;
 
 bool Game::Frame(float deltaTime)
 {
+    if (m_ballLife <= 0) return Render();
+
     m_paddle->Update(deltaTime, m_input);
     m_ball->Update(deltaTime, m_input);
+
+    m_ballLife = m_ball->GetLife();
+    std::string ballLife = "LIFE: " + std::to_string(m_ballLife);
+    m_textBallLife->UpdateText(m_d3dRenderer->GetDeviceContext(), m_font.get(), ballLife);
+
     HandleBallLaunch();
     HandleCollisions();
+    
+    std::string totalScore = "SCORE: " + std::to_string(m_totalScore);
+    m_textTotalScore->UpdateText(m_d3dRenderer->GetDeviceContext(), m_font.get(), totalScore);
 
+
+    NextLevel();
     return Render();
 }
 
@@ -149,16 +196,19 @@ bool Game::Render()
     m_d3dRenderer->TurnZBufferOff();
     m_d3dRenderer->EnableAlphaBlending();
 
-    // Render the first text string.
-    // 1. Put the text's vertex/index buffers on the pipeline.
-    m_textString1->Render(m_d3dRenderer->GetDeviceContext());
-    // 2. Use the font shader to draw the geometry.
-    m_fontShader->Render(m_d3dRenderer->GetDeviceContext(), m_textString1->GetIndexCount(), worldMatrix, viewMatrix, orthoMatrix,
-        m_font->GetTexture(), m_textString1->GetPixelColor());
+    //Render TEXT
+    RenderText(m_textString1, worldMatrix, viewMatrix, orthoMatrix);
+    RenderText(m_textBallLife, worldMatrix, viewMatrix, orthoMatrix);
+    RenderText(m_textTotalScore, worldMatrix, viewMatrix, orthoMatrix);
 
     // Render GameObject
     RenderGameObject(m_paddle.get(), viewMatrix, orthoMatrix);
     RenderGameObject(m_ball.get(), viewMatrix, orthoMatrix);
+    
+    for (auto& brick : m_bricks)
+    {
+        RenderGameObject(brick.get(), viewMatrix, orthoMatrix);
+    }
 
     // Restore the render states now that 2D rendering is complete.
     m_d3dRenderer->TurnZBufferOn();
@@ -170,7 +220,7 @@ bool Game::Render()
     return true;
 }
 
-void Game::RenderGameObject(GameObject* gameObject, XMMATRIX viewMatrix, XMMATRIX orthoMatrix)
+void Game::RenderGameObject(GameObject* gameObject, const  XMMATRIX& viewMatrix, const  XMMATRIX& orthoMatrix)
 {
     if (gameObject && gameObject->IsActive())
     {
@@ -205,6 +255,14 @@ void Game::RenderGameObject(GameObject* gameObject, XMMATRIX viewMatrix, XMMATRI
     }
 }
 
+void Game::RenderText(const std::unique_ptr<Text>& text, const DirectX::XMMATRIX& worldMatrix, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix)
+{
+    text->Render(m_d3dRenderer->GetDeviceContext());
+    
+    m_fontShader->Render(m_d3dRenderer->GetDeviceContext(), text->GetIndexCount(), worldMatrix, viewMatrix, orthoMatrix,
+        m_font->GetTexture(), text->GetPixelColor());
+}
+
 void Game::HandleCollisions()
 {
     // Ball vs Paddle
@@ -213,6 +271,22 @@ void Game::HandleCollisions()
         m_paddle->OnCollision(*m_ball);
         m_ball->OnCollision(*m_paddle);
     }
+    for (auto& brick : m_bricks)
+    {
+        if (brick->IsActive() && CheckCollisionCircleAABB(*m_ball, *brick))
+        {
+            m_ball->OnCollision(*brick);
+            brick->OnCollision(*m_ball);
+            m_totalScore += brick->GetScore();
+            break;
+        }
+    }
+
+    // After collisions remove inactive bricks
+    m_bricks.erase(std::remove_if(m_bricks.begin(), m_bricks.end(),
+        [](const std::unique_ptr<Brick>& b) { return !b->IsActive(); }),
+        m_bricks.end());
+
 }
 
 void Game::HandleBallLaunch()
@@ -227,4 +301,67 @@ void Game::HandleBallLaunch()
             }
         );
     }
+}
+
+void Game::GenerateBricks(int rows, int cols)
+{
+    // Width-based calculation
+    const float gridAreaWidth = GameConfig::VIRTUAL_WIDTH * GameConfig::GRID_HORIZONTAL_COVERAGE;
+    const float slotWidth = gridAreaWidth / cols;
+    const float idealWidth = slotWidth * (1.0f - GameConfig::PADDING_RATIO);
+
+    // Height-based calculation
+    const float gridAreaHeight = GameConfig::VIRTUAL_HEIGHT * GameConfig::GRID_VERTICAL_COVERAGE;
+    const float slotHeight = gridAreaHeight / rows;
+    const float idealHeight = slotHeight * (1.0f - GameConfig::PADDING_RATIO);
+
+    // Limiting factor
+    const float widthFromHeight = idealHeight * GameConfig::BRICK_ASPECT_RATIO;
+    const float unboundedBrickWidth = (std::min)(idealWidth, widthFromHeight);
+
+    // Apply max size
+    const float brickWidth = (std::min)(unboundedBrickWidth, GameConfig::MAX_BRICK_WIDTH);
+
+    // Derive other dimensions
+    const float brickHeight = brickWidth / GameConfig::BRICK_ASPECT_RATIO;
+    const float paddingX = (brickWidth / (1.0f - GameConfig::PADDING_RATIO)) * GameConfig::PADDING_RATIO;
+    const float paddingY = (brickHeight / (1.0f - GameConfig::PADDING_RATIO)) * GameConfig::PADDING_RATIO;
+
+    // Starting position
+    const float totalGridWidth = (cols * brickWidth) + ((cols - 1) * paddingX);
+    const float startX = -totalGridWidth / 2.0f + (brickWidth / 2.0f);
+    const float startY = (GameConfig::VIRTUAL_HEIGHT / 2.0f) - GameConfig::GRID_MARGIN_TOP - (brickHeight / 2.0f);
+
+    for (int y = 0; y < rows; ++y)
+    {
+        for (int x = 0; x < cols; ++x)
+        {
+            auto brick = std::make_unique<Brick>(
+                m_quadModel,
+                DirectX::XMFLOAT4({ 0,0,1,1 })
+            );
+            
+            brick->SetSize({ brickWidth, brickHeight });
+
+            float posX = startX + x * (brickWidth + paddingX);
+            float posY = startY - y * (brickHeight + paddingY);
+
+            brick->SetPosition({ posX, posY });
+            m_bricks.push_back(std::move(brick));
+        }
+    }
+}
+
+void Game::NextLevel()
+{
+    if (!m_bricks.empty()) return;
+    m_bricks.clear();
+    std::uniform_int_distribution<int> randomRaw(2, 10);
+    std::uniform_int_distribution<int> randomCol(2, 10);
+    
+    GenerateBricks(randomRaw(m_rng), randomCol(m_rng));
+
+    m_paddle->Reset();
+    m_ball->Reset();
+
 }
