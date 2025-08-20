@@ -145,3 +145,8 @@ void Text::UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std:
     m_text = text;
     UpdateText(deviceContext, font, m_text, m_position.x,m_position.y, m_alignment, m_color);
 }
+
+void Text::UpdateTextColor(DirectX::XMFLOAT3 newColor)
+{
+    m_pixelColor = { newColor.x, newColor.y, newColor.z, 1.0f };
+}

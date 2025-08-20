@@ -24,6 +24,7 @@ public:
 
     // Updates the text content, color, and position.
     void UpdateText(ID3D11DeviceContext* deviceContext, Font* font, const std::string& text);
+    void UpdateTextColor(DirectX::XMFLOAT3 newColor);
 
     // Getters
     int GetIndexCount() const { return m_indexCount; }
