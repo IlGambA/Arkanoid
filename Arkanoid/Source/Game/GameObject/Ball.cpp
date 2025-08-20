@@ -21,7 +21,7 @@ Ball::Ball(std::shared_ptr<CircleModel> model, ID3D11Device* device, ID3D11Devic
     ),
     m_velocity{ GameConfig::BALL_INITIAL_VELOCITY }, // get initial speed from config
     m_ballLaunched{ false }, // ball starts stationary
-    m_life {GameConfig::BALL_LIFE}
+    m_remainingLives {GameConfig::BALL_INITIAL_LIVES}
 {
 }
 
@@ -35,7 +35,7 @@ Ball::Ball(std::shared_ptr<CircleModel> model, DirectX::XMFLOAT4 color)
     ),
     m_velocity{ GameConfig::BALL_INITIAL_VELOCITY },
     m_ballLaunched{ false },
-    m_life{ GameConfig::BALL_LIFE }
+    m_remainingLives{ GameConfig::BALL_INITIAL_LIVES }
 {
 }
 
@@ -89,7 +89,7 @@ void Ball::Update(float deltaTime, InputManager* input)
     // Game over condition - ball fell below bottom boundary
     if (m_position.y <= bottomBorder)
     {
-        m_life -= 1;
+        m_remainingLives -= 1;
         Reset(); // respawn ball for next attempt
     }
 }
@@ -143,6 +143,11 @@ void Ball::OnCollision(GameObject& otherObject)
     }
     // For bricks use standard bounce physics
     ResolveGenericRebound(otherObject);
+}
+
+void Ball::AddLives(int livesToAdd)
+{
+    m_remainingLives += livesToAdd;
 }
 
 /**

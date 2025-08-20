@@ -36,12 +36,12 @@ public:
     void Reset();
     void OnCollision(GameObject& otherObject) override;
 
-    int GetLife() { return m_life; };
-
+    int GetRemainingLives() { return m_remainingLives; };
+    void AddLives(int livesToAdd);
 private:
     DirectX::XMFLOAT2 m_velocity;
     bool m_ballLaunched;
 
     void ResolveGenericRebound(const GameObject& otherObject);
-    int m_life;
+    int m_remainingLives;
 };

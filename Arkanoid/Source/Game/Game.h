@@ -68,7 +68,7 @@ private:
     
     std::unique_ptr<Font> m_font;
     std::unique_ptr<Text> m_textString1;
-    std::unique_ptr<Text> m_textBallLife;
+    std::unique_ptr<Text> m_textBallLives;
     std::unique_ptr<Text> m_textTotalScore;
 
     std::shared_ptr<QuadModel> m_quadModel;
@@ -81,6 +81,5 @@ private:
     DirectX::XMINT2 m_screenDimension;
     
     std::mt19937 m_rng;
-    int m_ballLife = 0;
     int m_totalScore;
 };

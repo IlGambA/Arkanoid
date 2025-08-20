@@ -58,7 +58,7 @@ namespace GameConfig
     //-----------------------------------------------------------------------------
     constexpr float BALL_SIZE = 40.0f;
     constexpr DirectX::XMFLOAT2 BALL_INITIAL_VELOCITY = { 100.0f, 600.0f };
-    constexpr int BALL_LIFE = 3;
+    constexpr int BALL_INITIAL_LIVES = 3;
 
     //-----------------------------------------------------------------------------
     // Gameplay - Brick

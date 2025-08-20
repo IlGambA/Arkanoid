@@ -110,9 +110,8 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
         DirectX::XMFLOAT4({ 1,1,1,1 })
     );
 
-    m_ballLife = m_ball->GetLife();
-    std::string ballLife = "LIFE: " + std::to_string(m_ballLife);
-    m_textBallLife = std::make_unique<Text>(
+    std::string ballLife = "LIFE: " + std::to_string(m_ball->GetRemainingLives());
+    m_textBallLives = std::make_unique<Text>(
         d3dDevice,
         d3dDeviceContext,
         32,
@@ -146,20 +145,19 @@ Game::~Game() = default;
 
 bool Game::Frame(float deltaTime)
 {
-    if (m_ballLife <= 0) return Render();
+    if (m_ball->GetRemainingLives() <= 0) return Render();
 
     m_paddle->Update(deltaTime, m_input);
     m_ball->Update(deltaTime, m_input);
 
-    m_ballLife = m_ball->GetLife();
-    std::string ballLife = "LIFE: " + std::to_string(m_ballLife);
-    m_textBallLife->UpdateText(m_d3dRenderer->GetDeviceContext(), m_font.get(), ballLife);
+    std::string ballLivesText = "LIVES: " + std::to_string(m_ball->GetRemainingLives());
+    m_textBallLives->UpdateText(m_d3dRenderer->GetDeviceContext(), m_font.get(), ballLivesText);
 
     HandleBallLaunch();
     HandleCollisions();
     
-    std::string totalScore = "SCORE: " + std::to_string(m_totalScore);
-    m_textTotalScore->UpdateText(m_d3dRenderer->GetDeviceContext(), m_font.get(), totalScore);
+    std::string currentScoreText = "SCORE: " + std::to_string(m_totalScore);
+    m_textTotalScore->UpdateText(m_d3dRenderer->GetDeviceContext(), m_font.get(), currentScoreText);
 
 
     NextLevel();
@@ -198,7 +196,7 @@ bool Game::Render()
 
     //Render TEXT
     RenderText(m_textString1, worldMatrix, viewMatrix, orthoMatrix);
-    RenderText(m_textBallLife, worldMatrix, viewMatrix, orthoMatrix);
+    RenderText(m_textBallLives, worldMatrix, viewMatrix, orthoMatrix);
     RenderText(m_textTotalScore, worldMatrix, viewMatrix, orthoMatrix);
 
     // Render GameObject
@@ -359,6 +357,7 @@ void Game::NextLevel()
     std::uniform_int_distribution<int> randomRaw(2, 10);
     std::uniform_int_distribution<int> randomCol(2, 10);
     
+    if (m_ball->GetRemainingLives() <= GameConfig::BALL_INITIAL_LIVES) m_ball->AddLives(1);
     GenerateBricks(randomRaw(m_rng), randomCol(m_rng));
 
     m_paddle->Reset();
