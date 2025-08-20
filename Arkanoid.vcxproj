@@ -175,6 +175,7 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
     <ClCompile Include="Arkanoid\Source\Engine\Graphics\Models\CircleModel.cpp" />
     <ClCompile Include="Arkanoid\Source\Engine\Graphics\Models\BaseModel.cpp" />
     <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\Brick.cpp" />
+    <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickUnbrickable.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h" />
@@ -196,6 +197,7 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
     <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\CircleModel.h" />
     <ClInclude Include="Arkanoid\Source\Engine\Graphics\Models\BaseModel.h" />
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\Brick.h" />
+    <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickUnbrickable.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Arkanoid\Assets\Textures\font.png" />
