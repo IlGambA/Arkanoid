@@ -115,8 +115,11 @@ bool System::Frame()
         return false;
     }
 
+    bool continueRunning = m_game->Frame(m_deltaTime);
+    m_input->Frame();
+
     // Do the frame processing for the game.
-    return m_game->Frame(m_deltaTime);
+    return continueRunning;
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT umessage, WPARAM wparam, LPARAM lparam)

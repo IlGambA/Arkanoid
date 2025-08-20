@@ -9,6 +9,11 @@ InputManager::InputManager()
     m_keys.fill(false);
 }
 
+void InputManager::Frame()
+{
+    m_lastKeys = m_keys;
+}
+
 // Sets the state of a key to 'pressed' (true).
 void InputManager::KeyDown(unsigned int key)
 {
@@ -39,4 +44,9 @@ bool InputManager::IsKeyDown(unsigned int key) const
         return m_keys[key];
     }
     return false;
+}
+
+bool InputManager::WasKeyDown(unsigned int key) const
+{
+    return m_keys[key] && !m_lastKeys[key];
 }
