@@ -6,7 +6,6 @@
 #include "../../../Engine/Graphics/Models/QuadModel.h"
 #include "../../../Engine/Input/InputManager.h"
 
-
 using namespace DirectX;
 
 // The constructor initializes the base GameObject with paddle-specific values from GameConfig.
@@ -63,4 +62,9 @@ void Brick::OnCollision(GameObject& otherObject)
 void Brick::SetHealth(int health)
 {
     m_health = health;
+}
+
+void Brick::SetScore(int newScore)
+{
+    m_brickScore = newScore;
 }

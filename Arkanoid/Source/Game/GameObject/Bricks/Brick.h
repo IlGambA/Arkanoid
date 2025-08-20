@@ -23,7 +23,7 @@ public:
         DirectX::XMFLOAT4 color
     );
 
-    ~Brick() = default;
+    virtual ~Brick() = default;
 
     void Update(float deltaTime, InputManager* input) override;
 
@@ -34,6 +34,7 @@ public:
     void SetHealth(int health);
 
     const int GetScore() { return m_brickScore; };
+    void SetScore(int newScore);
 
 private:
     int m_health;

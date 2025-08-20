@@ -82,4 +82,5 @@ private:
     
     std::mt19937 m_rng;
     int m_totalScore;
+    int m_countBrickUnbrickable;
 };

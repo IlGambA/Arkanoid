@@ -22,6 +22,7 @@
 #include "GameObject/Paddle.h"
 #include "GameObject/Ball.h"
 #include "GameObject/Bricks/Brick.h"
+#include "GameObject/Bricks/BrickUnbrickable.h"
 
 using namespace DirectX;
 
@@ -51,7 +52,8 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     : 
     m_input{ input },
     m_screenDimension{ screenWidth,screenHeight },
-    m_totalScore {0}
+    m_totalScore {0},
+    m_countBrickUnbrickable{ 0 }
 {
     std::random_device rd;
     m_rng.seed(rd());
@@ -334,11 +336,21 @@ void Game::GenerateBricks(int rows, int cols)
     {
         for (int x = 0; x < cols; ++x)
         {
-            auto brick = std::make_unique<Brick>(
-                m_quadModel,
-                DirectX::XMFLOAT4({ 0,0,1,1 })
-            );
-            
+            std::unique_ptr<Brick> brick;
+            std::uniform_int_distribution<int> brickChoose(0, 5);
+            int choice = brickChoose(m_rng);
+
+            switch (choice)
+            {
+            case 0:                                 
+                brick = std::make_unique<BrickUnbrickable>(m_quadModel, DirectX::XMFLOAT4{ 0.5f,0.5f,0.5f,1 });
+                ++m_countBrickUnbrickable;
+                break;
+
+            default:
+                brick = std::make_unique<Brick>(m_quadModel, DirectX::XMFLOAT4({ 0,0,1,1 }));
+            }
+
             brick->SetSize({ brickWidth, brickHeight });
 
             float posX = startX + x * (brickWidth + paddingX);
@@ -352,8 +364,10 @@ void Game::GenerateBricks(int rows, int cols)
 
 void Game::NextLevel()
 {
-    if (!m_bricks.empty()) return;
+    if (m_bricks.size()- m_countBrickUnbrickable != 0) return;
+    
     m_bricks.clear();
+    m_countBrickUnbrickable = 0;
     std::uniform_int_distribution<int> randomRaw(2, 10);
     std::uniform_int_distribution<int> randomCol(2, 10);
     

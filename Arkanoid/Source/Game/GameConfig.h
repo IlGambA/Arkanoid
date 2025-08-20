@@ -85,9 +85,9 @@ namespace GameConfig
     // Brick proportions (Width = Height * AspectRatio)
     constexpr float BRICK_ASPECT_RATIO = 3.0f;
     // Maximum size a brick can reach, to prevent it from becoming huge
-    constexpr float MAX_BRICK_WIDTH = 150.0f;
+    constexpr float MAX_BRICK_WIDTH = 120.0f;
     // Percentage of a brick's "slot" dedicated to spacing (0.0 to 1.0)
-    constexpr float PADDING_RATIO = 0.2f;
+    constexpr float PADDING_RATIO = 0.15f;
 
 
 }
