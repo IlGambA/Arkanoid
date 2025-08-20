@@ -20,7 +20,8 @@ Brick::Brick(std::shared_ptr<QuadModel> model, ID3D11Device* device, ID3D11Devic
         { 0,0 },
         GameConfig::BRICK_SIZE
     ),
-    m_health{ 1 }
+    m_health{ 1 },
+    m_brickScore{ 100 }
 {
 }
 
@@ -32,7 +33,8 @@ Brick::Brick(std::shared_ptr<QuadModel> model, DirectX::XMFLOAT4 color)
         { 0,0 },
         GameConfig::BRICK_SIZE
     ),
-    m_health{ 1 }
+    m_health{ 1 },
+    m_brickScore{ 100 }
 {
 }
 

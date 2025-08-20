@@ -33,7 +33,9 @@ public:
     const int GetHealth() { return m_health; };
     void SetHealth(int health);
 
+    const int GetScore() { return m_brickScore; };
+
 private:
     int m_health;
-
+    int m_brickScore;
 };
