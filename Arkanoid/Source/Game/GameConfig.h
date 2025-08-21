@@ -69,12 +69,14 @@ namespace GameConfig
             25.0f   //Y size
         }
     );
-
+    
     //-----------------------------------------------------------------------------
     // Generate Blocks
     //-----------------------------------------------------------------------------
-    constexpr int BRICK_ROWS = 2;
-    constexpr int BRICK_COLS = 3;
+    constexpr int MIN_BRICK_ROWS = 2;
+    constexpr int MAX_BRICK_ROWS = 10;
+    constexpr int MIN_BRICK_COLS = 3;
+    constexpr int MAX_BRICK_COLS = 10;
 
     // Space in pixels from the top edge of the screen to the first row of bricks
     constexpr float GRID_MARGIN_TOP = 100.0f;
@@ -88,6 +90,5 @@ namespace GameConfig
     constexpr float MAX_BRICK_WIDTH = 120.0f;
     // Percentage of a brick's "slot" dedicated to spacing (0.0 to 1.0)
     constexpr float PADDING_RATIO = 0.15f;
-
 
 }

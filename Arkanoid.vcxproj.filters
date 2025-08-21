@@ -75,6 +75,18 @@
     <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickUnbrickable.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\Effects\ParticleSystem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\Levels\GameLevel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\Levels\MainMenuLevel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\Levels\ScoreLevel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h">
@@ -137,12 +149,33 @@
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickUnbrickable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\Effects\Particle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\Effects\ParticleSystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\Levels\GameLevel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\Levels\MainMenuLevel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\Levels\BaseLevel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\Levels\ScoreLevel.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Arkanoid\Assets\Textures\paddle.png">
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="Arkanoid\Assets\Textures\font.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Arkanoid\Assets\Textures\title.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

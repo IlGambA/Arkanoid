@@ -6,7 +6,7 @@
 #include <memory>
 #include <directxmath.h>
 #include <vector>
-#include <random>
+#include <map>
 
 // Forward declarations 
 class D3D11Renderer;
@@ -15,15 +15,10 @@ class FontShader;
 class ColorShader;
 class TextureShader;
 class Font;
-class Text;
 class InputManager;
-
 class QuadModel;
 class CircleModel;
-class GameObject;
-class Paddle;
-class Ball;
-class Brick;
+class BaseLevel;
 
 // Windows-specific forward declaration
 struct HWND__;
@@ -40,20 +35,26 @@ public:
 
     void OnResize(int newWidth, int newHeight);
 
+    // --- Scene Management ---
+    void ChangeLevel(const std::string& levelName);
+
+    // --- Public Getters for Global Systems ---
+    InputManager* GetInput() { return m_input; }
+    D3D11Renderer* GetRenderer() { return m_d3dRenderer.get(); }
+    Camera* GetCamera() { return m_camera.get(); }
+    FontShader* GetFontShader() { return m_fontShader.get(); }
+    ColorShader* GetColorShader() { return m_colorShader.get(); }
+    TextureShader* GetTextureShader() { return m_textureShader.get(); }
+    Font* GetFont() { return m_font.get(); }
+    std::shared_ptr<QuadModel> GetSharedQuadModel() { return m_quadModel; }
+    std::shared_ptr<CircleModel> GetSharedCircleModel() { return m_circleModel; }
+    
+    int GetTotalScore() { return m_totalScore; }
+    void SetTotalScore(int totalScore) { m_totalScore = totalScore; }
+
 private:
     // Renders the graphics for the current frame.
-    bool Render();
-
-    void RenderGameObject(GameObject* gameObject, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix);
-    
-    void RenderText(const std::unique_ptr<Text>& text, const DirectX::XMMATRIX& worldMatrix, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix);
-    
-    void HandleCollisions();
-    void HandleBallLaunch();
-
-    void GenerateBricks(int rows, int cols);
-
-    void NextLevel();
+    void Render();
 
     // A non-owning pointer to the input manager. The System class owns it.
     InputManager* m_input;
@@ -61,26 +62,17 @@ private:
     // Smart pointers for all engine components.
     std::unique_ptr<D3D11Renderer> m_d3dRenderer;
     std::unique_ptr<Camera> m_camera;
-    
     std::unique_ptr<FontShader> m_fontShader;
     std::unique_ptr<ColorShader> m_colorShader;
-    std::unique_ptr<TextureShader> m_textureShader;
-    
+    std::unique_ptr<TextureShader> m_textureShader;    
     std::unique_ptr<Font> m_font;
-    std::unique_ptr<Text> m_textString1;
-    std::unique_ptr<Text> m_textBallLives;
-    std::unique_ptr<Text> m_textTotalScore;
-
     std::shared_ptr<QuadModel> m_quadModel;
     std::shared_ptr<CircleModel> m_circleModel;
 
-    std::unique_ptr<Paddle> m_paddle;
-    std::unique_ptr<Ball> m_ball;
-    std::vector<std::unique_ptr<Brick>> m_bricks;
-
     DirectX::XMINT2 m_screenDimension;
-    
-    std::mt19937 m_rng;
     int m_totalScore;
-    int m_countBrickUnbrickable;
+
+    // Scene management
+    std::map<std::string, std::unique_ptr<BaseLevel>> m_scenes;
+    BaseLevel* m_currentScene = nullptr;
 };
