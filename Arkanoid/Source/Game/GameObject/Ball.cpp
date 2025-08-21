@@ -97,7 +97,7 @@ void Ball::Update(float deltaTime, InputManager* input)
 void Ball::UpdateLaunchState(InputManager* input)
 {
     // Launch ball when spacebar is pressed (only works if not already launched)
-    if (!m_ballLaunched && input->IsKeyDown(VK_SPACE))
+    if (!m_ballLaunched && input->WasKeyDown(VK_SPACE))
     {
         m_ballLaunched = true;
     }
