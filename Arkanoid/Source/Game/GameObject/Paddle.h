@@ -26,7 +26,7 @@ public:
 
     ~Paddle() = default;
 
-	void Update(float deltaTime, InputManager* input) override;
+    void Update(float deltaTime, InputManager* input) override;
 
     float GetSpeed() const { return m_speed; };
 

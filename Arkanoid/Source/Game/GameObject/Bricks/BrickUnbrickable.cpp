@@ -22,5 +22,4 @@ BrickUnbrickable::BrickUnbrickable(std::shared_ptr<QuadModel> model, DirectX::XM
 
 void BrickUnbrickable::OnCollision(GameObject& otherObject)
 {
-	Brick::OnCollision(otherObject);
 }

@@ -1,4 +1,5 @@
 #include "GameLevel.h"
+#include <optional> 
 
 #include "../GameConfig.h"
 #include "../Game.h"
@@ -26,26 +27,46 @@
 
 using namespace DirectX;
 
-bool CheckCollisionCircleAABB(const Ball& ball, const GameObject& box)
+std::optional<DirectX::XMFLOAT2> CheckAABBCollision(const GameObject& a, const GameObject& b)
 {
-    // Coordinates of the center of the ball and its radius
-    DirectX::XMFLOAT2 ballCenter = ball.GetPosition();
-    float ballRadius = ball.GetSize().x / 2.0f; // the scale is the diameter
+    // Calculate half-extents of each object
+    float a_halfX = a.GetSize().x / 2.0f;
+    float a_halfY = a.GetSize().y / 2.0f;
+    float b_halfX = b.GetSize().x / 2.0f;
+    float b_halfY = b.GetSize().y / 2.0f;
 
-    // Coordinates of the center of the box and its half-dimensions
-    DirectX::XMFLOAT2 boxCenter = box.GetPosition();
-    DirectX::XMFLOAT2 boxHalfSize = { box.GetSize().x / 2.0f, box.GetSize().y / 2.0f };
+    // Calculate distance between centers
+    DirectX::XMFLOAT2 delta = {
+        b.GetPosition().x - a.GetPosition().x,
+        b.GetPosition().y - a.GetPosition().y
+    };
 
-    // Find the closest point on the box to the center of the ball
-    float closestX = (std::max)(boxCenter.x - boxHalfSize.x, (std::min)(ballCenter.x, boxCenter.x + boxHalfSize.x));
-    float closestY = (std::max)(boxCenter.y - boxHalfSize.y, (std::min)(ballCenter.y, boxCenter.y + boxHalfSize.y));
+    // Calculate overlap on each axis
+    float overlapX = (a_halfX + b_halfX) - abs(delta.x);
+    float overlapY = (a_halfY + b_halfY) - abs(delta.y);
 
-    // Calculate the distance between this point and the center of the ball
-    float distanceX = ballCenter.x - closestX;
-    float distanceY = ballCenter.y - closestY;
+    // If there's no overlap on either axis, there's no collision
+    if (overlapX <= 0 || overlapY <= 0)
+    {
+        return std::nullopt; // Returns an empty optional
+    }
 
-    // If the squared distance is less than the squared radius, collision
-    return (distanceX * distanceX + distanceY * distanceY) < (ballRadius * ballRadius);
+    // Collision ->Calculate the Minimum Translation Vector
+    DirectX::XMFLOAT2 penetrationVector;
+    if (overlapX < overlapY)
+    {
+        // Push along the X axis
+        float sign = (delta.x > 0) ? 1.0f : -1.0f;
+        penetrationVector = { overlapX * sign, 0.0f };
+    }
+    else
+    {
+        // Push along the Y axis
+        float sign = (delta.y > 0) ? 1.0f : -1.0f;
+        penetrationVector = { 0.0f, overlapY * sign };
+    }
+
+    return penetrationVector; // Returns the optional containing the vector
 }
 
 GameLevel::GameLevel(Game* game): m_game { game }, m_totalScore{ 0 }, m_countBrickUnbrickable {0}, m_trailEmitTimer{0.0f}
@@ -269,28 +290,47 @@ void GameLevel::RenderText(const std::unique_ptr<Text>& text, const DirectX::XMM
 
 void GameLevel::HandleCollisions()
 {
-    // Ball vs Paddle
-    if (CheckCollisionCircleAABB(*m_ball, *m_paddle))
+    // --- Ball vs Paddle ---
+    if (m_ball->IsLaunched())
     {
-        m_paddle->OnCollision(*m_ball);
-        m_ball->OnCollision(*m_paddle);
-    }
-    for (auto& brick : m_bricks)
-    {
-        if (brick->IsActive() && CheckCollisionCircleAABB(*m_ball, *brick))
+        auto collisionResult = CheckAABBCollision(*m_ball, *m_paddle);
+        if (collisionResult.has_value())
         {
-            m_ball->OnCollision(*brick);
-            brick->OnCollision(*m_ball);
-            m_totalScore += brick->GetScore();
-            break;
+            m_paddle->OnCollision(*m_ball);
         }
     }
+    // --- Ball vs Bricks ---
+    for (auto& brick : m_bricks)
+    {
+        if (brick->IsActive())
+        {
+            auto collisionResult = CheckAABBCollision(*m_ball, *brick);
+            if (collisionResult.has_value())
+            {
+                auto penetration = collisionResult.value();
+                auto ballPos = m_ball->GetPosition();
+                ballPos.x -= penetration.x;
+                ballPos.y -= penetration.y;
+                m_ball->SetPosition(ballPos);
 
+                auto ballVel = m_ball->GetVelocity();
+                if (penetration.x != 0.0f) ballVel.x = -ballVel.x;
+                if (penetration.y != 0.0f) ballVel.y = -ballVel.y;
+                m_ball->SetVelocity(ballVel);
+
+                brick->OnCollision(*m_ball);
+                if (!brick->IsActive())
+                {
+                    m_totalScore += brick->GetScore();
+                }
+                break;
+            }
+        }
+    }
     // After collisions remove inactive bricks
     m_bricks.erase(std::remove_if(m_bricks.begin(), m_bricks.end(),
         [](const std::unique_ptr<Brick>& b) { return !b->IsActive(); }),
         m_bricks.end());
-
 }
 
 void GameLevel::HandleBallLaunch()
@@ -374,7 +414,6 @@ void GameLevel::ResetLevel()
 
 void GameLevel::NextLevel()
 {
-
     ResetLevel();
     if (m_ball->GetRemainingLives() <= GameConfig::BALL_INITIAL_LIVES) m_ball->AddLives(1);
     GenerateBricks(randomRows(m_rng), randomCol(m_rng));
@@ -382,5 +421,3 @@ void GameLevel::NextLevel()
     m_paddle->Reset();
     m_ball->Reset();
 }
-
-

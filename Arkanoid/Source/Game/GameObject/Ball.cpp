@@ -118,10 +118,6 @@ void Ball::SetVelocity(DirectX::XMFLOAT2 newVelocity)
     m_velocity = newVelocity;
 }
 
-/**
- * Reset ball to initial state after game over or level restart
- * Returns ball to starting position, velocity, and launched state
- */
 void Ball::Reset()
 {
     m_velocity = GameConfig::BALL_INITIAL_VELOCITY;
@@ -129,51 +125,13 @@ void Ball::Reset()
     SetSize(DirectX::XMFLOAT2({ GameConfig::BALL_SIZE, GameConfig::BALL_SIZE })); // reset size in case it was modified
 }
 
-/**
- * Handle collision with other game objects
- * Special case for paddle collision
- * Everything else uses generic rebound logic
- */
+
 void Ball::OnCollision(GameObject& otherObject)
 {
-    // Paddle collision
-    if (dynamic_cast<Paddle*>(&otherObject))
-    {
-        return; // don't do generic rebound
-    }
-    // For bricks use standard bounce physics
-    ResolveGenericRebound(otherObject);
+
 }
 
 void Ball::AddLives(int livesToAdd)
 {
     m_remainingLives += livesToAdd;
-}
-
-/**
- * Generic collision response for rectangular objects
- * Determines which side was hit and reverses appropriate velocity component
- */
-void Ball::ResolveGenericRebound(const GameObject& otherObject)
-{
-    auto ballPos = GetPosition();
-    auto objectPos = otherObject.GetPosition();
-
-    // Calculate vector from object center to ball center
-    float diffX = ballPos.x - objectPos.x;
-    float diffY = ballPos.y - objectPos.y;
-
-    // Calculate overlap on each axis to determine collision side
-    // Smaller overlap indicates the axis of collision
-    float overlapX = (otherObject.GetSize().x / 2.0f) - abs(diffX);
-    float overlapY = (otherObject.GetSize().y / 2.0f) - abs(diffY);
-
-    if (overlapX < overlapY) // Hit left or right side
-    {
-        m_velocity = { -m_velocity.x, m_velocity.y }; // reverse horizontal
-    }
-    else // Hit top or bottom
-    {
-        m_velocity = { m_velocity.x, -m_velocity.y }; // reverse vertical
-    }
 }
