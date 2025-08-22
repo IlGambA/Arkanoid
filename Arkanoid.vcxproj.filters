@@ -93,6 +93,9 @@
     <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickDoubleLife.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h">
@@ -177,6 +180,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickDoubleLife.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickRenderer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

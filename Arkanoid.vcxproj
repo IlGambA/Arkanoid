@@ -182,6 +182,7 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
     <ClCompile Include="Arkanoid\Source\Game\Levels\ScoreLevel.cpp" />
     <ClCompile Include="Arkanoid\Source\Engine\Graphics\Shaders\HolographicShader.cpp" />
     <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickDoubleLife.cpp" />
+    <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h" />
@@ -212,6 +213,7 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
     <ClInclude Include="Arkanoid\Source\Game\Levels\ScoreLevel.h" />
     <ClInclude Include="Arkanoid\Source\Engine\Graphics\Shaders\HolographicShader.h" />
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickDoubleLife.h" />
+    <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickRenderer.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Arkanoid\Assets\Textures\ball.png" />

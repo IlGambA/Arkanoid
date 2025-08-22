@@ -18,7 +18,7 @@ class Paddle;
 class Ball;
 class Brick;
 class ParticleSystem;
-
+class BrickRenderer;
 
 
 class GameLevel : public BaseLevel
@@ -50,6 +50,7 @@ private:
 	std::unique_ptr<Ball> m_ball;
 	std::unique_ptr<ParticleSystem> m_ballTrail;
 
+	std::unique_ptr<BrickRenderer> m_brickRenderer;
 	std::vector<std::unique_ptr<Brick>> m_bricks;
 
 	std::mt19937 m_rng;

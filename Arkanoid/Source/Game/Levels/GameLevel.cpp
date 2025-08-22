@@ -23,6 +23,7 @@
 
 #include "../GameObject/Paddle.h"
 #include "../GameObject/Ball.h"
+#include "../GameObject/Bricks/BrickRenderer.h"
 #include "../GameObject/Bricks/Brick.h"
 #include "../GameObject/Bricks/BrickUnbrickable.h"
 #include "../GameObject/Bricks/BrickDoubleLife.h"
@@ -147,6 +148,7 @@ void GameLevel::OnEnter()
         XMFLOAT3{ 1.0f, 1.0f, 0.0f }
     );
 
+    m_brickRenderer = std::make_unique<BrickRenderer>(m_game->GetRenderer()->GetDevice());
     GenerateBricks(randomRows(m_rng), randomCol(m_rng));
 }
 
@@ -212,7 +214,7 @@ void GameLevel::Update(float deltaTime)
 
     std::string currentScoreText = "SCORE: " + std::to_string(m_totalScore);
     m_textTotalScore->UpdateText(m_game->GetRenderer()->GetDeviceContext(), m_game->GetFont(), currentScoreText);
-
+    m_brickRenderer->UpdateInstanceBuffer(m_game->GetRenderer()->GetDeviceContext(), m_bricks);
 }
 
 void GameLevel::Render()
@@ -237,25 +239,16 @@ void GameLevel::Render()
     auto holographicShader = m_game->GetHolographicShader();
     float totalTime = m_game->GetTotalTime();
 
-    for (const auto& brick : m_bricks)
-    {
-        if (brick->IsActive())
-        {
-            brick->Render(renderer->GetDeviceContext());
-            holographicShader->Render(
-                m_game->GetRenderer()->GetDeviceContext(),
-                brick->GetIndexCount(),
-                brick->GetWorldMatrix(),
-                viewMatrix,
-                orthoMatrix,
-                brick->GetTexture()->GetTexture(),      
-                noiseTexture->GetTexture(),             
-                totalTime,
-                brick->GetDissolveValue(),              
-                brick->GetColor()                      
-            );
-        }
-    }
+    m_brickRenderer->Render(
+        renderer->GetDeviceContext(),
+        m_game->GetHolographicShader(),
+        m_game->GetSharedQuadModel(),
+        viewMatrix,
+        orthoMatrix,
+        noiseTexture->GetTexture(),
+        m_bricks.empty() ? nullptr : m_bricks[0]->GetTexture()->GetTexture(),
+        totalTime
+    );
 
 
     renderer->EnableAlphaBlending();

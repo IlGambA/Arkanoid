@@ -26,7 +26,8 @@ public:
     void Render(ID3D11DeviceContext* deviceContext);
     
     int GetIndexCount() const;
-
+    ID3D11Buffer* GetVertexBuffer() const { return m_vertexBuffer.Get(); }
+    ID3D11Buffer* GetIndexBuffer() const { return m_indexBuffer.Get(); }  
 protected:
     BaseModel();
     Microsoft::WRL::ComPtr<ID3D11Buffer> m_vertexBuffer;

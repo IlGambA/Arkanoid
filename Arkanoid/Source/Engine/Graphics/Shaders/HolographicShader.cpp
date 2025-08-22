@@ -45,11 +45,23 @@ HolographicShader::HolographicShader(ID3D11Device* device, HWND hwnd, const std:
     HR(device->CreatePixelShader(pixelShaderBuffer->GetBufferPointer(), pixelShaderBuffer->GetBufferSize(), nullptr, m_pixelShader.GetAddressOf()), "Failed to create pixel shader.");
 
     // --- 3. Create Input Layout ---
-    D3D11_INPUT_ELEMENT_DESC polygonLayout[2];
-    polygonLayout[0] = { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
-    polygonLayout[1] = { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 };
-    HR(device->CreateInputLayout(polygonLayout, 2, vertexShaderBuffer->GetBufferPointer(), vertexShaderBuffer->GetBufferSize(), m_layout.GetAddressOf()), "Failed to create input layout.");
+    D3D11_INPUT_ELEMENT_DESC polygonLayout[] =
+    {
+        // --- Vertex Data (from buffer 0) ---
+        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
+        // --- Instance Data (from buffer 1) ---
+        // 4x4 matrix
+        { "INSTANCE_WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 0, D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+        { "INSTANCE_WORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 16, D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+        { "INSTANCE_WORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 32, D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+        { "INSTANCE_WORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 48, D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+        { "INSTANCE_COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 64, D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+        { "INSTANCE_DISSOLVE", 0, DXGI_FORMAT_R32_FLOAT, 1, 80, D3D11_INPUT_PER_INSTANCE_DATA, 1 }
+    };
+
+    HR(device->CreateInputLayout(polygonLayout, ARRAYSIZE(polygonLayout), vertexShaderBuffer->GetBufferPointer(), vertexShaderBuffer->GetBufferSize(), m_layout.GetAddressOf()), "Failed to create input layout.");
     // --- 4. Create Constant Buffers ---
     D3D11_BUFFER_DESC bufferDesc;
 
@@ -81,19 +93,18 @@ HolographicShader::HolographicShader(ID3D11Device* device, HWND hwnd, const std:
     HR(device->CreateSamplerState(&samplerDesc, m_samplerState.GetAddressOf()), "Failed to create sampler state.");
 }
 
-void HolographicShader::Render(ID3D11DeviceContext* context, int indexCount,
-    XMMATRIX world, XMMATRIX view, XMMATRIX projection,
+void HolographicShader::RenderInstanced(ID3D11DeviceContext* context, int indexCount, int instanceCount,
+    XMMATRIX view, XMMATRIX projection,
     ID3D11ShaderResourceView* circuitTexture, ID3D11ShaderResourceView* noiseTexture,
-    float time, float dissolveThreshold, XMFLOAT4 color)
+    float time)
 {
     D3D11_MAPPED_SUBRESOURCE mappedResource;
 
     // Matrix Buffer (VS)
     HR(context->Map(m_matrixBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource), "Failed to map matrix buffer.");
     MatrixBufferType* matrixDataPtr = static_cast<MatrixBufferType*>(mappedResource.pData);
-    matrixDataPtr->world = XMMatrixTranspose(world);
-    matrixDataPtr->view = XMMatrixTranspose(view);
-    matrixDataPtr->projection = XMMatrixTranspose(projection);
+    matrixDataPtr->viewMatrix = XMMatrixTranspose(view);
+    matrixDataPtr->projectionMatrix = XMMatrixTranspose(projection);
     context->Unmap(m_matrixBuffer.Get(), 0);
     context->VSSetConstantBuffers(0, 1, m_matrixBuffer.GetAddressOf());
 
@@ -101,21 +112,19 @@ void HolographicShader::Render(ID3D11DeviceContext* context, int indexCount,
     HR(context->Map(m_hologramBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource), "Failed to map hologram buffer.");
     HologramBufferType* hologramDataPtr = static_cast<HologramBufferType*>(mappedResource.pData);
     hologramDataPtr->totalTime = time;
-    hologramDataPtr->dissolveThreshold = dissolveThreshold;
-    hologramDataPtr->neonColor = color;
     context->Unmap(m_hologramBuffer.Get(), 0);
     context->PSSetConstantBuffers(1, 1, m_hologramBuffer.GetAddressOf());
 
     // --- 2. Bind Resources ---
     ID3D11ShaderResourceView* textures[] = { circuitTexture, noiseTexture };
-    context->PSSetShaderResources(0, 2, textures); // Binds to t0 and t1 in HLSL
-    context->PSSetSamplers(0, 1, m_samplerState.GetAddressOf()); // Binds to s0 in HLSL
+    context->PSSetShaderResources(0, 2, textures);
+    context->PSSetSamplers(0, 1, m_samplerState.GetAddressOf());
 
     // --- 3. Set Pipeline State and Draw ---
     context->IASetInputLayout(m_layout.Get());
     context->VSSetShader(m_vertexShader.Get(), nullptr, 0);
     context->PSSetShader(m_pixelShader.Get(), nullptr, 0);
-    context->DrawIndexed(indexCount, 0, 0);
+    context->DrawIndexedInstanced(indexCount, instanceCount, 0, 0, 0);
 }
 
 void HolographicShader::OutputShaderErrorMessage(ID3D10Blob* errorMessage, HWND hwnd, const std::wstring& shaderFilename)
