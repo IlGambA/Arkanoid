@@ -92,15 +92,17 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\;$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\inc\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>fmod_vc.lib;fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>XCOPY "$(ProjectDir)Arkanoid\Assets\Shaders" "$(OutDir)Assets\Shaders\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Textures" "$(OutDir)Assets\Textures\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Command>
+      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E
+xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -108,15 +110,17 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\;$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\inc\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>fmod_vc.lib;fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>XCOPY "$(ProjectDir)Arkanoid\Assets\Shaders" "$(OutDir)Assets\Shaders\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Textures" "$(OutDir)Assets\Textures\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Command>
+      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E
+xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -124,17 +128,19 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\;$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\inc\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>fmod_vc.lib;fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>XCOPY "$(ProjectDir)Arkanoid\Assets\Shaders" "$(OutDir)Assets\Shaders\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Textures" "$(OutDir)Assets\Textures\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Command>
+      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E
+xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -142,20 +148,23 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\;$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\inc\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>fmod_vc.lib;fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>XCOPY "$(ProjectDir)Arkanoid\Assets\Shaders" "$(OutDir)Assets\Shaders\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Textures" "$(OutDir)Assets\Textures\" /Y /I /E
-XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Command>
+      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E
+xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Arkanoid\Source\Engine\Audio\AudioManager.cpp" />
     <ClCompile Include="Arkanoid\Source\Engine\Core\System.cpp" />
     <ClCompile Include="Arkanoid\Source\Engine\Core\WinMain.cpp" />
     <ClCompile Include="Arkanoid\Source\Engine\Graphics\Cameras\Camera.cpp" />
@@ -185,6 +194,7 @@ XCOPY "$(ProjectDir)Arkanoid\Assets\Fonts" "$(OutDir)Assets\Fonts\" /Y /I /E</Co
     <ClCompile Include="Arkanoid\Source\Game\GameObject\Bricks\BrickRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Arkanoid\Source\Engine\Audio\AudioManager.h" />
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h" />
     <ClInclude Include="Arkanoid\Source\Game\Effects\Particle.h" />
     <ClInclude Include="Arkanoid\Source\Game\GameConfig.h" />
