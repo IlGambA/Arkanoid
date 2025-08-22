@@ -47,7 +47,7 @@ void ParticleSystem::EmitFrom(const Ball& ball)
 
     particle.position = ball.GetPosition();
     particle.size = ball.GetSize();
-    particle.color = ball.GetColor();
+    particle.color = { 0.416f, 0.004f, 0.263f,0.5f };
     particle.lifetime = 0.5f; // Particle will live for 0.5 seconds
 
     // Move to the next particle in the pool
