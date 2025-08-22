@@ -55,6 +55,7 @@ public:
     // --- Rendering Properties ---
     Texture* GetTexture() const { return m_texture.get(); }
     DirectX::XMFLOAT4 GetColor() const { return m_color; }
+    void SetColor(DirectX::XMFLOAT4 color) { m_color = color; };
     int GetIndexCount() const;
     
     virtual void OnCollision(GameObject& otherObject);
