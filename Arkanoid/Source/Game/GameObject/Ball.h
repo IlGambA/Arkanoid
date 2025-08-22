@@ -30,13 +30,13 @@ public:
     void UpdateLaunchState(InputManager* input);
     bool IsLaunched() const;
 
-    DirectX::XMFLOAT2 GetVelocity();
+    DirectX::XMFLOAT2 GetVelocity() const;
     void SetVelocity(DirectX::XMFLOAT2 newVelocity);
 
     void Reset();
     void OnCollision(GameObject& otherObject) override;
 
-    int GetRemainingLives() { return m_remainingLives; };
+    int GetRemainingLives() const;
     void AddLives(int livesToAdd);
 
 private:

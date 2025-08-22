@@ -108,7 +108,7 @@ bool Ball::IsLaunched() const
     return m_ballLaunched;
 }
 
-DirectX::XMFLOAT2 Ball::GetVelocity()
+DirectX::XMFLOAT2 Ball::GetVelocity() const
 {
     return m_velocity;
 }
@@ -129,6 +129,11 @@ void Ball::Reset()
 void Ball::OnCollision(GameObject& otherObject)
 {
 
+}
+
+int Ball::GetRemainingLives() const
+{
+    return m_remainingLives;
 }
 
 void Ball::AddLives(int livesToAdd)
