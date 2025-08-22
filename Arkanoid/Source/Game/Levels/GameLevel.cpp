@@ -9,6 +9,7 @@
 #include "../../Engine/Graphics/Shaders/FontShader.h" 
 #include "../../Engine/Graphics/Shaders/ColorShader.h" 
 #include "../../Engine/Graphics/Shaders/TextureShader.h" 
+#include "../../Engine/Graphics/Shaders/HolographicShader.h" 
 #include "../../Engine/Graphics/Resources/Font.h"
 
 #include "../../Engine/Graphics/Models/QuadModel.h"
@@ -110,7 +111,9 @@ void GameLevel::OnEnter()
     //BALL
     m_ball = std::make_unique<Ball>(
         m_game->GetSharedCircleModel(),
-        DirectX::XMFLOAT4({ 1,1,1,1 })
+        m_game->GetRenderer()->GetDevice(),
+        m_game->GetRenderer()->GetDeviceContext(),
+        "./Assets/Textures/ball.png"
     );
 
 
@@ -180,6 +183,11 @@ void GameLevel::Update(float deltaTime)
 
     m_paddle->Update(deltaTime, m_game->GetInput());
     m_ball->Update(deltaTime, m_game->GetInput());
+    for (auto& brick : m_bricks)
+    {
+        brick->Update(deltaTime, m_game->GetInput()); // Update dissolve timer
+    }
+
     m_ballTrail->Update(deltaTime);
    
     // Emit new particles from ball
@@ -210,6 +218,7 @@ void GameLevel::Render()
 {
     auto renderer = m_game->GetRenderer();
     auto textureShader = m_game->GetTextureShader();
+    auto noiseTexture = m_game->GetNoiseTexture();
     auto fontShader = m_game->GetFontShader();
 
     auto worldMatrix = renderer->GetWorldMatrix();
@@ -218,24 +227,46 @@ void GameLevel::Render()
 
     // Prepare for 2D rendering: turn off the Z buffer and turn on alpha blending.
     renderer->TurnZBufferOff();
-    renderer->EnableAlphaBlending();
+    renderer->DisableAlphaBlending();
 
-    // Render Scene Object
-    m_ballTrail->Render(
-        renderer->GetDeviceContext(),
-        m_game->GetColorShader(),
-        viewMatrix,
-        orthoMatrix
-    );
-    
-    for (auto& brick : m_bricks)
-    {
-        RenderGameObject(brick.get(), viewMatrix, orthoMatrix);
-    }
-    
     RenderGameObject(m_paddle.get(), viewMatrix, orthoMatrix);
+   
+
+    renderer->EnableAdditiveBlending();
+    auto holographicShader = m_game->GetHolographicShader();
+    float totalTime = m_game->GetTotalTime();
+
+    for (const auto& brick : m_bricks)
+    {
+        if (brick->IsActive())
+        {
+            brick->Render(renderer->GetDeviceContext());
+            holographicShader->Render(
+                m_game->GetRenderer()->GetDeviceContext(),
+                brick->GetIndexCount(),
+                brick->GetWorldMatrix(),
+                viewMatrix,
+                orthoMatrix,
+                brick->GetTexture()->GetTexture(),      
+                noiseTexture->GetTexture(),             
+                totalTime,
+                brick->GetDissolveValue(),              
+                brick->GetColor()                      
+            );
+        }
+    }
+
+
+    renderer->EnableAlphaBlending();
+    if (m_ballTrail)
+    {
+        m_ballTrail->Render(renderer->GetDeviceContext(), m_game->GetColorShader(), viewMatrix, orthoMatrix);
+    }
+
+    renderer->DisableAlphaBlending();
     RenderGameObject(m_ball.get(), viewMatrix, orthoMatrix);
 
+    renderer->EnableAlphaBlending();
     RenderText(m_textString1, worldMatrix, viewMatrix, orthoMatrix);
     RenderText(m_textBallLives, worldMatrix, viewMatrix, orthoMatrix);
     RenderText(m_textTotalScore, worldMatrix, viewMatrix, orthoMatrix);
@@ -319,12 +350,14 @@ void GameLevel::HandleCollisions()
                 m_ball->SetVelocity(ballVel);
 
                 brick->OnCollision(*m_ball);
-                if (!brick->IsActive())
-                {
-                    m_totalScore += brick->GetScore();
-                }
+                
+
                 break;
             }
+        }
+        else 
+        {
+             m_totalScore += brick->GetScore();
         }
     }
     // After collisions remove inactive bricks
@@ -384,15 +417,29 @@ void GameLevel::GenerateBricks(int rows, int cols)
             std::uniform_int_distribution<int> brickChoose(0, 5);
             int choice = brickChoose(m_rng);
 
+            const std::string circuitTexture = "./Assets/Textures/brick.png";
+
             switch (choice)
             {
             case 0:
-                brick = std::make_unique<BrickUnbrickable>(m_game->GetSharedQuadModel(), DirectX::XMFLOAT4{0.5f,0.5f,0.5f,1});
+                brick = std::make_unique<BrickUnbrickable>(
+                    m_game->GetSharedQuadModel(),
+                    m_game->GetRenderer()->GetDevice(),
+                    m_game->GetRenderer()->GetDeviceContext(),
+                    circuitTexture
+                );
+                brick->SetColor({ 0.8f, 0.8f, 0.9f, 1.0f });
                 ++m_countBrickUnbrickable;
                 break;
 
             default:
-                brick = std::make_unique<Brick>(m_game->GetSharedQuadModel(), DirectX::XMFLOAT4({ 0,0,1,1 }));
+                brick = std::make_unique<Brick>(
+                    m_game->GetSharedQuadModel(),
+                    m_game->GetRenderer()->GetDevice(),
+                    m_game->GetRenderer()->GetDeviceContext(),
+                    circuitTexture
+                );
+                brick->SetColor({ 1.0f, 0.5f, 0.0f, 1.0f });
             }
 
             brick->SetSize({ brickWidth, brickHeight });

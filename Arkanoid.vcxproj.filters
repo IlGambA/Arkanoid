@@ -87,6 +87,9 @@
     <ClCompile Include="Arkanoid\Source\Game\Levels\ScoreLevel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Arkanoid\Source\Engine\Graphics\Shaders\HolographicShader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arkanoid\Source\Engine\Core\System.h">
@@ -167,6 +170,9 @@
     <ClInclude Include="Arkanoid\Source\Game\Levels\ScoreLevel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Arkanoid\Source\Engine\Graphics\Shaders\HolographicShader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Arkanoid\Assets\Textures\paddle.png">
@@ -178,11 +184,21 @@
     <Image Include="Arkanoid\Assets\Textures\title.png">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="Arkanoid\Assets\Textures\ball.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Arkanoid\Assets\Textures\brick.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Arkanoid\Assets\Textures\perlin_noise.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <None Include="Arkanoid\Assets\Shaders\font.hlsl" />
     <None Include="Arkanoid\Assets\Shaders\texture.hlsl" />
     <None Include="Arkanoid\Assets\Shaders\color.hlsl" />
     <None Include="Arkanoid\Assets\Fonts\font.fnt" />
+    <None Include="Arkanoid\Assets\Shaders\holographic_brick.hlsl" />
   </ItemGroup>
 </Project>

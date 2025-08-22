@@ -14,7 +14,9 @@ class Camera;
 class FontShader;
 class ColorShader;
 class TextureShader;
+class HolographicShader;
 class Font;
+class Texture;
 class InputManager;
 class QuadModel;
 class CircleModel;
@@ -45,12 +47,15 @@ public:
     FontShader* GetFontShader() { return m_fontShader.get(); }
     ColorShader* GetColorShader() { return m_colorShader.get(); }
     TextureShader* GetTextureShader() { return m_textureShader.get(); }
+    Texture* GetNoiseTexture() { return m_textureNoise.get(); }
+    HolographicShader* GetHolographicShader() const { return m_holographicShader.get(); }
     Font* GetFont() { return m_font.get(); }
     std::shared_ptr<QuadModel> GetSharedQuadModel() { return m_quadModel; }
     std::shared_ptr<CircleModel> GetSharedCircleModel() { return m_circleModel; }
     
     int GetTotalScore() { return m_totalScore; }
     void SetTotalScore(int totalScore) { m_totalScore = totalScore; }
+    float GetTotalTime() const { return m_totalTime; }
 
 private:
     // Renders the graphics for the current frame.
@@ -65,6 +70,8 @@ private:
     std::unique_ptr<FontShader> m_fontShader;
     std::unique_ptr<ColorShader> m_colorShader;
     std::unique_ptr<TextureShader> m_textureShader;    
+    std::unique_ptr<Texture> m_textureNoise;
+    std::unique_ptr<HolographicShader> m_holographicShader;
     std::unique_ptr<Font> m_font;
     std::shared_ptr<QuadModel> m_quadModel;
     std::shared_ptr<CircleModel> m_circleModel;
@@ -75,4 +82,6 @@ private:
     // Scene management
     std::map<std::string, std::unique_ptr<BaseLevel>> m_scenes;
     BaseLevel* m_currentScene = nullptr;
+
+    float m_totalTime;
 };

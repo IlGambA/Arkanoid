@@ -10,6 +10,8 @@
 #include "../Engine/Graphics/Shaders/FontShader.h" 
 #include "../Engine/Graphics/Shaders/ColorShader.h" 
 #include "../Engine/Graphics/Shaders/TextureShader.h" 
+#include "../Engine/Graphics/Resources/Texture.h" 
+#include "../Engine/Graphics/Shaders/HolographicShader.h"
 #include "../Engine/Graphics/Resources/Font.h"
 #include "../Engine/Graphics/Models/QuadModel.h"
 #include "../Engine/Graphics/Models/CircleModel.h"
@@ -25,7 +27,8 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     : 
     m_input{ input },
     m_screenDimension{ screenWidth,screenHeight }, 
-    m_totalScore{ 0 }
+    m_totalScore{ 0 },
+    m_totalTime{ 0 }
 {
     // Create and initialize the Direct3D renderer object.
     m_d3dRenderer = std::make_unique<D3D11Renderer>(screenWidth, screenHeight, GameConfig::VSYNC_ENABLED, hwnd, GameConfig::FULL_SCREEN, GameConfig::SCREEN_DEPTH, GameConfig::SCREEN_NEAR);
@@ -41,6 +44,12 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     m_fontShader = std::make_unique<FontShader>(d3dDevice, hwnd, L"./Assets/Shaders/font.hlsl");
     m_colorShader = std::make_unique<ColorShader>(d3dDevice, hwnd, L"./Assets/Shaders/color.hlsl");
     m_textureShader = std::make_unique<TextureShader>(d3dDevice, hwnd, L"./Assets/Shaders/texture.hlsl");
+
+    std::string noiseFilename = "./Assets/Textures/perlin_noise.png";
+    std::wstring wNoiseFilename(noiseFilename.begin(), noiseFilename.end());
+    m_textureNoise = std::make_unique<Texture>(d3dDevice, d3dDeviceContext, wNoiseFilename);
+   
+    m_holographicShader = std::make_unique<HolographicShader>(d3dDevice, hwnd, L"./Assets/Shaders/holographic_brick.hlsl");
 
     // Create and initialize the font object.
     m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font.fnt", "./Assets/Textures/font.png");
@@ -61,6 +70,8 @@ Game::~Game() = default;
 
 bool Game::Frame(float deltaTime)
 {
+    m_totalTime += deltaTime;
+
     if (m_currentScene)
     {
         m_currentScene->Update(deltaTime);
