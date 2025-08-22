@@ -25,6 +25,7 @@
 #include "../GameObject/Ball.h"
 #include "../GameObject/Bricks/Brick.h"
 #include "../GameObject/Bricks/BrickUnbrickable.h"
+#include "../GameObject/Bricks/BrickDoubleLife.h"
 
 using namespace DirectX;
 
@@ -431,7 +432,16 @@ void GameLevel::GenerateBricks(int rows, int cols)
                 brick->SetColor({ 0.8f, 0.8f, 0.9f, 1.0f });
                 ++m_countBrickUnbrickable;
                 break;
-
+            case 1:
+            case 2:
+                brick = std::make_unique<BrickDoubleLife>(
+                    m_game->GetSharedQuadModel(),
+                    m_game->GetRenderer()->GetDevice(),
+                    m_game->GetRenderer()->GetDeviceContext(),
+                    circuitTexture
+                );
+                brick->SetColor({ 0.5f, 1.0f, 0.2f, 1.0f });
+                break;
             default:
                 brick = std::make_unique<Brick>(
                     m_game->GetSharedQuadModel(),
