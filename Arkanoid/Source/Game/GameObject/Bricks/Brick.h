@@ -11,6 +11,8 @@ class QuadModel;
 class Brick : public GameObject
 {
 public:
+    enum class State { Intact, Dissolving, Destroyed };
+
     Brick(
         std::shared_ptr<QuadModel> model,
         ID3D11Device* device,
@@ -35,8 +37,12 @@ public:
 
     const int GetScore() { return m_brickScore; };
     void SetScore(int newScore);
+    float GetDissolveValue() const;
+    State GetState() { return m_state; }
 
 private:
     int m_health;
     int m_brickScore;
+    State m_state;
+    float m_dissolveTimer;
 };
