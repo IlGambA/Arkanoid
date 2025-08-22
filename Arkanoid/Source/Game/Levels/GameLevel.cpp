@@ -327,7 +327,7 @@ void GameLevel::HandleCollisions()
     // --- Ball vs Bricks ---
     for (auto& brick : m_bricks)
     {
-        if (brick->IsActive())
+        if (brick->IsActive() && brick->GetState() == Brick::State::Intact)
         {
             auto collisionResult = CheckAABBCollision(*m_ball, *brick);
             if (collisionResult.has_value())
@@ -343,20 +343,19 @@ void GameLevel::HandleCollisions()
                 if (penetration.y != 0.0f) ballVel.y = -ballVel.y;
                 m_ball->SetVelocity(ballVel);
 
-                brick->OnCollision(*m_ball);
-                
-
+                brick->OnCollision(*m_ball);                
                 break;
             }
         }
-        else 
+        if(brick->GetState() == Brick::State::Destroyed)
         {
-             m_totalScore += brick->GetScore();
+            m_totalScore += brick->GetScore();
+            break;
         }
     }
     // After collisions remove inactive bricks
     m_bricks.erase(std::remove_if(m_bricks.begin(), m_bricks.end(),
-        [](const std::unique_ptr<Brick>& b) { return !b->IsActive(); }),
+        [](const std::unique_ptr<Brick>& b) { return b->GetState() == Brick::State::Destroyed; }),
         m_bricks.end());
 }
 

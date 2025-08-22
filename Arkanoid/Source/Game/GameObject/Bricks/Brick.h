@@ -32,13 +32,13 @@ public:
     void Reset();
     void OnCollision(GameObject& otherObject) override;
 
-    const int GetHealth() { return m_health; };
+    int GetHealth() const { return m_health; };
     void SetHealth(int health);
 
-    const int GetScore() { return m_brickScore; };
+    int GetScore() const { return m_brickScore; };
     void SetScore(int newScore);
     float GetDissolveValue() const;
-    State GetState() { return m_state; }
+    State GetState() const { return m_state; }
 
 private:
     int m_health;
