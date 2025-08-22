@@ -160,6 +160,13 @@ D3D11Renderer::D3D11Renderer(int screenWidth, int screenHeight, bool vsync, HWND
     blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
     HR(m_device->CreateBlendState(&blendDesc, m_alphaEnableBlendingState.GetAddressOf()), "Failed to create alpha-enabled blend state.");
 
+    // Additive Blending State
+    // Formula: Final = Source * 1 + Destination * 1
+    blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
+    blendDesc.RenderTarget[0].DestBlend = D3D11_BLEND_ONE;
+    HR(m_device->CreateBlendState(&blendDesc, m_additiveBlendingState.GetAddressOf()), "Failed to create additive blend state.");
+
+
     blendDesc.RenderTarget[0].BlendEnable = FALSE;
     HR(m_device->CreateBlendState(&blendDesc, m_alphaDisableBlendingState.GetAddressOf()), "Failed to create alpha-disabled blend state.");
 
@@ -243,4 +250,10 @@ void D3D11Renderer::DisableAlphaBlending()
 {
     float blendFactor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     m_deviceContext->OMSetBlendState(m_alphaDisableBlendingState.Get(), blendFactor, 0xffffffff);
+}
+
+void D3D11Renderer::EnableAdditiveBlending()
+{
+    float blendFactor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    m_deviceContext->OMSetBlendState(m_additiveBlendingState.Get(), blendFactor, 0xffffffff);
 }

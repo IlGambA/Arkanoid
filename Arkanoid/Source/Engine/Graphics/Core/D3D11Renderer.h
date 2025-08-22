@@ -40,6 +40,7 @@ public:
     void TurnZBufferOff();
     void EnableAlphaBlending();
     void DisableAlphaBlending();
+    void EnableAdditiveBlending();
 
     void Resize(int newWidth, int newHeight);
 
@@ -56,6 +57,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11DepthStencilState> m_depthDisabledStencilState;
     Microsoft::WRL::ComPtr<ID3D11BlendState> m_alphaEnableBlendingState;
     Microsoft::WRL::ComPtr<ID3D11BlendState> m_alphaDisableBlendingState;
+    Microsoft::WRL::ComPtr<ID3D11BlendState> m_additiveBlendingState;
 
     DirectX::XMMATRIX m_projectionMatrix;
     DirectX::XMMATRIX m_worldMatrix;
