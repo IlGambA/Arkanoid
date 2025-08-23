@@ -107,7 +107,7 @@ void GameLevel::OnEnter()
         m_game->GetSharedQuadModel(),
         m_game->GetRenderer()->GetDevice(),
         m_game->GetRenderer()->GetDeviceContext(),
-        "./Assets/Textures/paddle.png"
+        m_game->GetExeDirectory() + "Assets/Textures/paddle.png"
     );
 
     //BALL
@@ -115,7 +115,7 @@ void GameLevel::OnEnter()
         m_game->GetSharedCircleModel(),
         m_game->GetRenderer()->GetDevice(),
         m_game->GetRenderer()->GetDeviceContext(),
-        "./Assets/Textures/ball.png"
+        m_game->GetExeDirectory() + "Assets/Textures/ball.png"
     );
 
 
@@ -166,7 +166,7 @@ void GameLevel::OnEnter()
     GenerateBricks(randomRows(m_rng), randomCol(m_rng));
 
 
-    m_musicChannel = m_game->GetAudioManager()->PlaySound(GameConfig::BGM_GAMELEVEL,0.1f);
+    m_musicChannel = m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::BGM_GAMELEVEL,0.1f);
     
 
 }
@@ -344,7 +344,7 @@ void GameLevel::HandleCollisions(float deltaTime)
         if (collisionResult.has_value())
         {
             m_paddle->OnCollision(*m_ball);
-            m_game->GetAudioManager()->PlaySound(GameConfig::SFX_BOUNCE_BALL, 0.5f);
+            m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_BOUNCE_BALL, 0.5f);
         }
     }
     // --- Ball vs Bricks ---
@@ -370,16 +370,16 @@ void GameLevel::HandleCollisions(float deltaTime)
 
                 if (dynamic_cast<BrickUnbrickable*>(brick.get()) != nullptr)
                 {
-                    m_game->GetAudioManager()->PlaySound(GameConfig::SFX_UNBRICKABLE_BRICK, 0.5f);
+                    m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_UNBRICKABLE_BRICK, 0.5f);
                     break;
                 }
                 if (dynamic_cast<BrickDoubleLife*>(brick.get()) != nullptr)
                 {
-                    m_game->GetAudioManager()->PlaySound(GameConfig::SFX_DOUBLE_BRICK, 0.5f);
+                    m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_DOUBLE_BRICK, 0.5f);
                     break;
                 }
 
-                m_game->GetAudioManager()->PlaySound(GameConfig::SFX_DESTROYED_BRICK, 0.5f);
+                m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_DESTROYED_BRICK, 0.5f);
                 break;
             }
         }
@@ -428,13 +428,13 @@ void GameLevel::HandleCollisions(float deltaTime)
 
         if (bounced)
         {
-            m_game->GetAudioManager()->PlaySound(GameConfig::SFX_BOUNCE_BALL,0.5f);
+            m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_BOUNCE_BALL,0.5f);
             m_ball->SetVelocity(ballVel);
         }
 
         if (ballPos.y < bottomDeathZone)
         {
-            m_game->GetAudioManager()->PlaySound(GameConfig::SFX_DEATH_BALL, 0.5f);
+            m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_DEATH_BALL, 0.5f);
             m_ball->AddLives(-1);
             if (m_ball->GetRemainingLives() > 0)
             {
@@ -500,7 +500,7 @@ void GameLevel::GenerateBricks(int rows, int cols)
             std::uniform_int_distribution<int> brickChoose(0, 5);
             int choice = brickChoose(m_rng);
 
-            const std::string circuitTexture = "./Assets/Textures/brick.png";
+            const std::string circuitTexture = m_game->GetExeDirectory() + "Assets/Textures/brick.png";
 
             switch (choice)
             {

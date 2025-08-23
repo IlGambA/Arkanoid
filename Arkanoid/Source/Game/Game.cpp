@@ -2,6 +2,7 @@
 // Filename: Game.cpp
 ////////////////////////////////////////////////////////////////////////////////
 #include <string>
+#include <filesystem>
 #include "GameConfig.h"
 #include "Game.h"
 
@@ -31,6 +32,8 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     m_totalScore{ 0 },
     m_totalTime{ 0 }
 {
+    std::string basePath = GetExeDirectory();
+
     // Create and initialize the Direct3D renderer object.
     m_d3dRenderer = std::make_unique<D3D11Renderer>(screenWidth, screenHeight, GameConfig::VSYNC_ENABLED, hwnd, GameConfig::FULL_SCREEN, GameConfig::SCREEN_DEPTH, GameConfig::SCREEN_NEAR);
     auto d3dDevice = m_d3dRenderer->GetDevice();
@@ -42,18 +45,29 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     m_camera->UpdateViewMatrix(); // Initial calculation of the view matrix.
 
     // Create and initialize the font shader object.
-    m_fontShader = std::make_unique<FontShader>(d3dDevice, hwnd, L"./Assets/Shaders/font.hlsl");
-    m_colorShader = std::make_unique<ColorShader>(d3dDevice, hwnd, L"./Assets/Shaders/color.hlsl");
-    m_textureShader = std::make_unique<TextureShader>(d3dDevice, hwnd, L"./Assets/Shaders/texture.hlsl");
+    std::string fullPath = basePath + "Assets/Shaders/font.hlsl";
+    std::wstring wFullPath(fullPath.begin(), fullPath.end());
+    m_fontShader = std::make_unique<FontShader>(d3dDevice, hwnd, wFullPath);
 
-    std::string noiseFilename = "./Assets/Textures/perlin_noise.png";
-    std::wstring wNoiseFilename(noiseFilename.begin(), noiseFilename.end());
-    m_textureNoise = std::make_unique<Texture>(d3dDevice, d3dDeviceContext, wNoiseFilename);
+    fullPath = basePath + "Assets/Shaders/color.hlsl";
+    std::wstring wColorShaderFilename(fullPath.begin(), fullPath.end());
+    m_colorShader = std::make_unique<ColorShader>(d3dDevice, hwnd, wColorShaderFilename);
+    
+    fullPath = basePath + "Assets/Shaders/texture.hlsl";
+    std::wstring wTextureShaderFilename(fullPath.begin(), fullPath.end());
+    m_textureShader = std::make_unique<TextureShader>(d3dDevice, hwnd, wTextureShaderFilename);
+
+    fullPath = basePath + "Assets/Textures/perlin_noise.png";
+    std::wstring wTextureNoiseFilename(fullPath.begin(), fullPath.end());
+    m_textureNoise = std::make_unique<Texture>(d3dDevice, d3dDeviceContext, wTextureNoiseFilename);
    
-    m_holographicShader = std::make_unique<HolographicShader>(d3dDevice, hwnd, L"./Assets/Shaders/holographic_brick.hlsl");
+
+    fullPath = basePath + "Assets/Shaders/holographic_brick.hlsl";
+    std::wstring wTextureHoloShader(fullPath.begin(), fullPath.end());
+    m_holographicShader = std::make_unique<HolographicShader>(d3dDevice, hwnd, wTextureHoloShader);
 
     // Create and initialize the font object.
-    m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font.fnt", "./Assets/Textures/font.png");
+    m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, basePath + "Assets/Fonts/font.fnt", basePath + "Assets/Textures/font.png");
     
     //Audio
     m_audioManager = std::make_unique<AudioManager>();
@@ -63,15 +77,15 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     {
         // LoadSound(filePath, isStreaming, isLooping)
         // Fx Sound
-        m_audioManager->LoadSound(std::string(GameConfig::SFX_BOUNCE_BALL), false, false);
-        m_audioManager->LoadSound(std::string(GameConfig::SFX_DEATH_BALL), false, false);
-        m_audioManager->LoadSound(std::string(GameConfig::SFX_UNBRICKABLE_BRICK), false, false);
-        m_audioManager->LoadSound(std::string(GameConfig::SFX_DOUBLE_BRICK), false, false);
-        m_audioManager->LoadSound(std::string(GameConfig::SFX_DESTROYED_BRICK), false, false);
-        m_audioManager->LoadSound(std::string(GameConfig::SFX_SELECT), false, false);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::SFX_BOUNCE_BALL), false, false);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::SFX_DEATH_BALL), false, false);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::SFX_UNBRICKABLE_BRICK), false, false);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::SFX_DOUBLE_BRICK), false, false);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::SFX_DESTROYED_BRICK), false, false);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::SFX_SELECT), false, false);
 
         // Background Music
-        m_audioManager->LoadSound(std::string(GameConfig::BGM_GAMELEVEL), true, true);
+        m_audioManager->LoadSound(std::string(basePath + GameConfig::BGM_GAMELEVEL), true, true);
     }
     catch (const std::exception& e)
     {
@@ -137,6 +151,13 @@ void Game::ChangeLevel(const std::string& levelName)
         m_currentScene = it->second.get();
         m_currentScene->OnEnter();
     }
+}
+
+std::string Game::GetExeDirectory()
+{
+    wchar_t path[MAX_PATH] = { 0 };
+    GetModuleFileNameW(NULL, path, MAX_PATH);
+    return std::filesystem::path(path).parent_path().string() + "\\";
 }
 
 void Game::Render()

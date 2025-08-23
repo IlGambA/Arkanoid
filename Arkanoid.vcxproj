@@ -140,8 +140,8 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
       <AdditionalLibraryDirectories>$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E
-xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D</Command>
+      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E;
+xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D;</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -161,8 +161,8 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
       <AdditionalLibraryDirectories>$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E
-xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D</Command>
+      <Command>xcopy "$(ProjectDir)Arkanoid\Assets\*" "$(TargetDir)Assets\" /S /Y /I /E;
+xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDir)" /Y /I /D;</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>

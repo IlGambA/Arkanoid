@@ -59,7 +59,7 @@ public:
     float GetTotalTime() const { return m_totalTime; };
 
     AudioManager* GetAudioManager() { return m_audioManager.get(); }
-
+    std::string GetExeDirectory();
 private:
     // Renders the graphics for the current frame.
     void Render();

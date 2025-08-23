@@ -80,7 +80,7 @@ void ScoreLevel::Update(float deltaTime)
         m_textRestartGame->UpdateTextColor(m_selectedOption == 0 ? DirectX::XMFLOAT3{ 0.0f, 1.0f, 0.0f } : normalColor);
         m_textQuitGame->UpdateTextColor(m_selectedOption == 1 ? DirectX::XMFLOAT3{ 1.0f, 0.0f, 0.0f } : normalColor);
         
-        m_game->GetAudioManager()->PlaySound(std::string(GameConfig::SFX_SELECT), 0.5f);
+        m_game->GetAudioManager()->PlaySound(m_game->GetExeDirectory() + GameConfig::SFX_SELECT, 0.5f);
     }
 
     // Handle selection (Enter key)
