@@ -55,7 +55,7 @@ void MainMenuLevel::OnEnter()
         m_game->GetSharedQuadModel(),
         m_game->GetRenderer()->GetDevice(),
         m_game->GetRenderer()->GetDeviceContext(),
-        "./Assets/Textures/title.png",
+        m_game->GetExeDirectory() + "Assets/Textures/title.png",
         DirectX::XMFLOAT2{ 0.0f, 200.0f },
         DirectX::XMFLOAT2{ 512.0f, 128.0f }
     );
