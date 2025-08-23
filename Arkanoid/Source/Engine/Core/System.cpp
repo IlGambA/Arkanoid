@@ -6,6 +6,7 @@
 #include "../../Game/Game.h"
 #include "../../Game/GameConfig.h"
 #include  <stdexcept>
+#include "../../../../resource.h" 
 
 System::System(HINSTANCE hInstance)
     : 
@@ -201,8 +202,8 @@ void System::InitializeWindows(int& screenWidth, int& screenHeight)
     wc.cbClsExtra = 0;
     wc.cbWndExtra = 0;
     wc.hInstance = m_hInstance;
-    wc.hIcon = LoadIcon(NULL, IDI_WINLOGO);
-    wc.hIconSm = wc.hIcon;
+    wc.hIcon = LoadIcon(m_hInstance, MAKEINTRESOURCE(IDI_ICON1));
+    wc.hIconSm = LoadIcon(m_hInstance, MAKEINTRESOURCE(IDI_ICON1));
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
     wc.lpszMenuName = NULL;

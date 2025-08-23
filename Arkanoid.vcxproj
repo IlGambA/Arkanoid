@@ -226,8 +226,10 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
     <ClInclude Include="Arkanoid\Source\Engine\Graphics\Shaders\HolographicShader.h" />
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickDoubleLife.h" />
     <ClInclude Include="Arkanoid\Source\Game\GameObject\Bricks\BrickRenderer.h" />
+    <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="Arkanoid\Assets\Icon\arkanoid.ico" />
     <Image Include="Arkanoid\Assets\Textures\ball.png" />
     <Image Include="Arkanoid\Assets\Textures\brick.png" />
     <Image Include="Arkanoid\Assets\Textures\font.png" />
@@ -264,6 +266,9 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
     <Media Include="Arkanoid\Assets\Sounds\brick_unbrickable.wav" />
     <Media Include="Arkanoid\Assets\Sounds\death_ball.wav" />
     <Media Include="Arkanoid\Assets\Sounds\select.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

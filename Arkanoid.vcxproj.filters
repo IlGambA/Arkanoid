@@ -191,6 +191,9 @@
     <ClInclude Include="Arkanoid\Source\Engine\Audio\AudioManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Arkanoid\Assets\Textures\paddle.png">
@@ -209,6 +212,9 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="Arkanoid\Assets\Textures\perlin_noise.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Arkanoid\Assets\Icon\arkanoid.ico">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
@@ -241,5 +247,10 @@
     <Media Include="Arkanoid\Assets\Sounds\death_ball.wav">
       <Filter>Resource Files</Filter>
     </Media>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Resource.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
   </ItemGroup>
 </Project>
