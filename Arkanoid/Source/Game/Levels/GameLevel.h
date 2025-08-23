@@ -9,6 +9,7 @@
 #include <vector>
 #include <random>
 #include <DirectXMath.h>
+#include "../../Engine/Audio/AudioManager.h" 
 
 class Text;
 class QuadModel;
@@ -35,14 +36,15 @@ public:
 private:
 	void RenderGameObject(GameObject* gameObject, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix);
 	void RenderText(const std::unique_ptr<Text>& text, const DirectX::XMMATRIX& worldMatrix, const DirectX::XMMATRIX& viewMatrix, const DirectX::XMMATRIX& orthoMatrix);
-	void HandleCollisions();
+	void HandleCollisions(float deltaTime);
 	void HandleBallLaunch();
 	void GenerateBricks(int rows, int cols);
 	void ResetLevel();
 	void NextLevel();
 
 	Game* m_game;
-	std::unique_ptr<Text> m_textString1;
+	std::unique_ptr<Text> m_textStartGame;
+	std::unique_ptr<Text> m_textGpuInfo;
 	std::unique_ptr<Text> m_textBallLives;
 	std::unique_ptr<Text> m_textTotalScore;
 
@@ -58,5 +60,7 @@ private:
 	int m_totalScore;
 	int m_countBrickUnbrickable;
 	float m_trailEmitTimer;
+	ChannelId m_musicChannel;
+
 };
 

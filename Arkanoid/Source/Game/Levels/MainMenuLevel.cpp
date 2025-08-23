@@ -8,6 +8,7 @@
 #include "../GameConfig.h"
 
 #include "../../Engine/Input/InputManager.h"
+#include "../../Engine/Audio/AudioManager.h"
 
 #include "../../Engine/Graphics/Core/D3D11Renderer.h"
 #include "../../Engine/Graphics/Cameras/Camera.h"
@@ -82,6 +83,8 @@ void MainMenuLevel::Update(float deltaTime)
 
         m_textStartGame->UpdateTextColor(m_selectedOption == 0 ? DirectX::XMFLOAT3{ 0.0f, 1.0f, 0.0f } : normalColor);
         m_textQuitGame->UpdateTextColor(m_selectedOption == 1 ? DirectX::XMFLOAT3{ 1.0f, 0.0f, 0.0f } : normalColor);
+
+        m_game->GetAudioManager()->PlaySound(std::string(GameConfig::SFX_SELECT), 0.5f);
     }
 
     // Handle selection (Enter key)
@@ -89,6 +92,7 @@ void MainMenuLevel::Update(float deltaTime)
     {
         if (m_selectedOption == 0) // Play Game
         {
+
             m_game->ChangeLevel("GameLevel");
         }
         else // Exit

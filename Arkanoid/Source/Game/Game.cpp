@@ -16,6 +16,7 @@
 #include "../Engine/Graphics/Models/QuadModel.h"
 #include "../Engine/Graphics/Models/CircleModel.h"
 #include "../Engine/Input/InputManager.h"
+#include "../Engine/Audio/AudioManager.h"
 
 #include "Levels/MainMenuLevel.h"
 #include "Levels/GameLevel.h"
@@ -54,6 +55,30 @@ Game::Game(HWND hwnd, InputManager* input, int screenWidth, int screenHeight)
     // Create and initialize the font object.
     m_font = std::make_unique<Font>(d3dDevice, d3dDeviceContext, "./Assets/Fonts/font.fnt", "./Assets/Textures/font.png");
     
+    //Audio
+    m_audioManager = std::make_unique<AudioManager>();
+    m_audioManager->Initialize();
+
+    try
+    {
+        // LoadSound(filePath, isStreaming, isLooping)
+        // Fx Sound
+        m_audioManager->LoadSound(std::string(GameConfig::SFX_BOUNCE_BALL), false, false);
+        m_audioManager->LoadSound(std::string(GameConfig::SFX_DEATH_BALL), false, false);
+        m_audioManager->LoadSound(std::string(GameConfig::SFX_UNBRICKABLE_BRICK), false, false);
+        m_audioManager->LoadSound(std::string(GameConfig::SFX_DOUBLE_BRICK), false, false);
+        m_audioManager->LoadSound(std::string(GameConfig::SFX_DESTROYED_BRICK), false, false);
+        m_audioManager->LoadSound(std::string(GameConfig::SFX_SELECT), false, false);
+
+        // Background Music
+        m_audioManager->LoadSound(std::string(GameConfig::BGM_GAMELEVEL), true, true);
+    }
+    catch (const std::exception& e)
+    {
+        MessageBoxA(hwnd, e.what(), "Audio File Error", MB_OK | MB_ICONERROR);
+    }
+
+
     //Models
     m_quadModel = std::make_shared<QuadModel>(d3dDevice);
     m_circleModel = std::make_shared<CircleModel>(d3dDevice);
@@ -71,6 +96,11 @@ Game::~Game() = default;
 bool Game::Frame(float deltaTime)
 {
     m_totalTime += deltaTime;
+
+    if (m_audioManager)
+    {
+        m_audioManager->Update();
+    }
 
     if (m_currentScene)
     {

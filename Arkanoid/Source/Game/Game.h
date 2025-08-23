@@ -21,6 +21,7 @@ class InputManager;
 class QuadModel;
 class CircleModel;
 class BaseLevel;
+class AudioManager;
 
 // Windows-specific forward declaration
 struct HWND__;
@@ -55,7 +56,9 @@ public:
     
     int GetTotalScore() { return m_totalScore; }
     void SetTotalScore(int totalScore) { m_totalScore = totalScore; }
-    float GetTotalTime() const { return m_totalTime; }
+    float GetTotalTime() const { return m_totalTime; };
+
+    AudioManager* GetAudioManager() { return m_audioManager.get(); }
 
 private:
     // Renders the graphics for the current frame.
@@ -82,6 +85,8 @@ private:
     // Scene management
     std::map<std::string, std::unique_ptr<BaseLevel>> m_scenes;
     BaseLevel* m_currentScene = nullptr;
-
+    
+    std::unique_ptr<AudioManager> m_audioManager;
+    
     float m_totalTime;
 };

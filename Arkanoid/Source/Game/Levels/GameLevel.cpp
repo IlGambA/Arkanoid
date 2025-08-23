@@ -71,18 +71,18 @@ std::optional<DirectX::XMFLOAT2> CheckAABBCollision(const GameObject& a, const G
 
     return penetrationVector; // Returns the optional containing the vector
 }
+std::uniform_int_distribution<int> randomRows(GameConfig::MIN_BRICK_ROWS, GameConfig::MAX_BRICK_ROWS);
+std::uniform_int_distribution<int> randomCol(GameConfig::MIN_BRICK_COLS, GameConfig::MAX_BRICK_COLS);
 
-GameLevel::GameLevel(Game* game): m_game { game }, m_totalScore{ 0 }, m_countBrickUnbrickable {0}, m_trailEmitTimer{0.0f}
+GameLevel::GameLevel(Game* game): m_game { game }, m_totalScore{ 0 }, m_countBrickUnbrickable {0}, m_trailEmitTimer{0.0f}, m_musicChannel {0}
 {
     std::random_device rd;
     m_rng.seed(rd());
 }
 
-std::uniform_int_distribution<int> randomRows(GameConfig::MIN_BRICK_ROWS, GameConfig::MAX_BRICK_ROWS);
-std::uniform_int_distribution<int> randomCol(GameConfig::MIN_BRICK_COLS, GameConfig::MAX_BRICK_COLS);
-
 void GameLevel::OnEnter()
 {
+    m_musicChannel = INVALID_CHANNEL_ID;
     m_totalScore = 0;
     ResetLevel();
 
@@ -90,7 +90,7 @@ void GameLevel::OnEnter()
     std::string text1 = m_game->GetRenderer()->GetVideoCardInfo();
 
     // Create and initialize text object.
-    m_textString1 = std::make_unique<Text>(
+    m_textGpuInfo = std::make_unique<Text>(
         m_game->GetRenderer()->GetDevice(),
         m_game->GetRenderer()->GetDeviceContext(),
         32,
@@ -148,15 +148,35 @@ void GameLevel::OnEnter()
         XMFLOAT3{ 1.0f, 1.0f, 0.0f }
     );
 
+    std::string startGame = "--- PRESS SPACE TO START ---";
+    m_textStartGame = std::make_unique<Text>(
+        m_game->GetRenderer()->GetDevice(),
+        m_game->GetRenderer()->GetDeviceContext(),
+        32,
+        m_game->GetFont(),
+        startGame,
+        0.0f,
+        GameConfig::PADDLE_POSITION.y + 100,
+        Text::Alignment::Center,
+        XMFLOAT3{ 1.0f, 1.0f, 1.0f }
+    );
+
+
     m_brickRenderer = std::make_unique<BrickRenderer>(m_game->GetRenderer()->GetDevice());
     GenerateBricks(randomRows(m_rng), randomCol(m_rng));
+
+
+    m_musicChannel = m_game->GetAudioManager()->PlaySound(GameConfig::BGM_GAMELEVEL,0.1f);
+    
+
 }
 
 void GameLevel::OnExit()
 {
-    m_textString1.reset();
+    m_textGpuInfo.reset();
     m_textBallLives.reset();
     m_textTotalScore.reset();
+    m_textStartGame.reset();
 
     m_paddle.reset();
     m_ball.reset();
@@ -167,6 +187,7 @@ void GameLevel::OnExit()
         brick.reset();
     }
     m_bricks.clear();
+    m_game->GetAudioManager()->StopChannel(m_musicChannel);
 }
 
 void GameLevel::Update(float deltaTime)
@@ -210,7 +231,7 @@ void GameLevel::Update(float deltaTime)
     m_textBallLives->UpdateText(m_game->GetRenderer()->GetDeviceContext(), m_game->GetFont(), ballLivesText);
 
     HandleBallLaunch();
-    HandleCollisions();
+    HandleCollisions(deltaTime);
 
     std::string currentScoreText = "SCORE: " + std::to_string(m_totalScore);
     m_textTotalScore->UpdateText(m_game->GetRenderer()->GetDeviceContext(), m_game->GetFont(), currentScoreText);
@@ -261,7 +282,8 @@ void GameLevel::Render()
     RenderGameObject(m_ball.get(), viewMatrix, orthoMatrix);
 
     renderer->EnableAlphaBlending();
-    RenderText(m_textString1, worldMatrix, viewMatrix, orthoMatrix);
+    RenderText(m_textStartGame, worldMatrix, viewMatrix, orthoMatrix);
+    RenderText(m_textGpuInfo, worldMatrix, viewMatrix, orthoMatrix);
     RenderText(m_textBallLives, worldMatrix, viewMatrix, orthoMatrix);
     RenderText(m_textTotalScore, worldMatrix, viewMatrix, orthoMatrix);
 
@@ -313,7 +335,7 @@ void GameLevel::RenderText(const std::unique_ptr<Text>& text, const DirectX::XMM
         m_game->GetFont()->GetTexture(), text->GetPixelColor());
 }
 
-void GameLevel::HandleCollisions()
+void GameLevel::HandleCollisions(float deltaTime)
 {
     // --- Ball vs Paddle ---
     if (m_ball->IsLaunched())
@@ -322,6 +344,7 @@ void GameLevel::HandleCollisions()
         if (collisionResult.has_value())
         {
             m_paddle->OnCollision(*m_ball);
+            m_game->GetAudioManager()->PlaySound(GameConfig::SFX_BOUNCE_BALL, 0.5f);
         }
     }
     // --- Ball vs Bricks ---
@@ -343,7 +366,20 @@ void GameLevel::HandleCollisions()
                 if (penetration.y != 0.0f) ballVel.y = -ballVel.y;
                 m_ball->SetVelocity(ballVel);
 
-                brick->OnCollision(*m_ball);                
+                brick->OnCollision(*m_ball);    
+
+                if (dynamic_cast<BrickUnbrickable*>(brick.get()) != nullptr)
+                {
+                    m_game->GetAudioManager()->PlaySound(GameConfig::SFX_UNBRICKABLE_BRICK, 0.5f);
+                    break;
+                }
+                if (dynamic_cast<BrickDoubleLife*>(brick.get()) != nullptr)
+                {
+                    m_game->GetAudioManager()->PlaySound(GameConfig::SFX_DOUBLE_BRICK, 0.5f);
+                    break;
+                }
+
+                m_game->GetAudioManager()->PlaySound(GameConfig::SFX_DESTROYED_BRICK, 0.5f);
                 break;
             }
         }
@@ -357,6 +393,55 @@ void GameLevel::HandleCollisions()
     m_bricks.erase(std::remove_if(m_bricks.begin(), m_bricks.end(),
         [](const std::unique_ptr<Brick>& b) { return b->GetState() == Brick::State::Destroyed; }),
         m_bricks.end());
+
+
+    // --- Ball vs Wall ---
+    if (m_ball->IsLaunched())
+    {
+        XMFLOAT2 ballPos = m_ball->GetPosition();
+        XMFLOAT2 ballVel = m_ball->GetVelocity();
+        XMFLOAT2 ballSize = m_ball->GetSize();
+       
+        float nextPosX = ballPos.x + ballVel.x * deltaTime;
+        float nextPosY = ballPos.y + ballVel.y * deltaTime;
+
+        float ballRadiusX = ballSize.x / 2.0f;
+        float ballRadiusY = ballSize.y / 2.0f;
+        float topBorder = (GameConfig::VIRTUAL_HEIGHT / 2.0f) - ballRadiusY;
+        float bottomDeathZone = -(GameConfig::VIRTUAL_HEIGHT / 2.0f);
+        float rightBorder = (GameConfig::VIRTUAL_WIDTH / 2.0f) - ballRadiusX;
+        float leftBorder = -rightBorder;
+
+        bool bounced = false;
+
+        if (nextPosY >= topBorder)
+        {
+            ballVel.y = -abs(ballVel.y); 
+            bounced = true;
+        }
+
+        if (nextPosX >= rightBorder || nextPosX <= leftBorder)
+        {
+            ballVel.x = -ballVel.x;
+            bounced = true;
+        }
+
+        if (bounced)
+        {
+            m_game->GetAudioManager()->PlaySound(GameConfig::SFX_BOUNCE_BALL,0.5f);
+            m_ball->SetVelocity(ballVel);
+        }
+
+        if (ballPos.y < bottomDeathZone)
+        {
+            m_game->GetAudioManager()->PlaySound(GameConfig::SFX_DEATH_BALL, 0.5f);
+            m_ball->AddLives(-1);
+            if (m_ball->GetRemainingLives() > 0)
+            {
+                m_ball->Reset();
+            }
+        }
+    }
 }
 
 void GameLevel::HandleBallLaunch()
@@ -371,6 +456,11 @@ void GameLevel::HandleBallLaunch()
             }
         );
     }
+    else
+    {
+        m_textStartGame->UpdateText(m_game->GetRenderer()->GetDeviceContext(),m_game->GetFont(),"");
+    }
+
 }
 
 void GameLevel::GenerateBricks(int rows, int cols)

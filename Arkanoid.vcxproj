@@ -129,6 +129,7 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\;$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\inc\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -149,6 +150,7 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\;$(SolutionDir)Arkanoid\ThirdParty\FMOD\api\core\inc\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -260,6 +262,7 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
     <Media Include="Arkanoid\Assets\Sounds\brick_destroyed.wav" />
     <Media Include="Arkanoid\Assets\Sounds\brick_double.wav" />
     <Media Include="Arkanoid\Assets\Sounds\brick_unbrickable.wav" />
+    <Media Include="Arkanoid\Assets\Sounds\death_ball.wav" />
     <Media Include="Arkanoid\Assets\Sounds\select.wav" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

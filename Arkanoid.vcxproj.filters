@@ -238,5 +238,8 @@
     <Media Include="Arkanoid\Assets\Sounds\select.wav">
       <Filter>Resource Files</Filter>
     </Media>
+    <Media Include="Arkanoid\Assets\Sounds\death_ball.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
   </ItemGroup>
 </Project>
