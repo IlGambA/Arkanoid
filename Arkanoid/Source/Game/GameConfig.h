@@ -4,6 +4,7 @@
 #pragma once
 
 #include <directxmath.h>
+#include <string>
 
 namespace GameConfig
 {
@@ -69,7 +70,19 @@ namespace GameConfig
             25.0f   //Y size
         }
     );
-    
+
+    //-----------------------------------------------------------------------------
+    // Gameplay - Audio
+    //-----------------------------------------------------------------------------
+    constexpr char BGM_GAMELEVEL[] = "./Assets/Sounds/bgmusic.wav";
+    constexpr char SFX_SELECT[] = "./Assets/Sounds/select.wav";
+
+    constexpr char SFX_BOUNCE_BALL[] = "./Assets/Sounds/bounce_ball.wav";
+    constexpr char SFX_DEATH_BALL[] = "./Assets/Sounds/death_ball.wav";
+    constexpr char SFX_DESTROYED_BRICK[] = "./Assets/Sounds/brick_destroyed.wav";
+    constexpr char SFX_DOUBLE_BRICK[] = "./Assets/Sounds/brick_double.wav";
+    constexpr char SFX_UNBRICKABLE_BRICK[] = "./Assets/Sounds/brick_unbrickable.wav";
+
     //-----------------------------------------------------------------------------
     // Generate Blocks
     //-----------------------------------------------------------------------------

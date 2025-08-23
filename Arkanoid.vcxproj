@@ -254,6 +254,14 @@ xcopy "$(ProjectDir)Arkanoid\ThirdParty\FMOD\api\core\lib\x64\*.dll" "$(TargetDi
       <FileType>Document</FileType>
     </None>
   </ItemGroup>
+  <ItemGroup>
+    <Media Include="Arkanoid\Assets\Sounds\bgmusic.wav" />
+    <Media Include="Arkanoid\Assets\Sounds\bounce_ball.wav" />
+    <Media Include="Arkanoid\Assets\Sounds\brick_destroyed.wav" />
+    <Media Include="Arkanoid\Assets\Sounds\brick_double.wav" />
+    <Media Include="Arkanoid\Assets\Sounds\brick_unbrickable.wav" />
+    <Media Include="Arkanoid\Assets\Sounds\select.wav" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

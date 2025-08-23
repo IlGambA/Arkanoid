@@ -219,4 +219,24 @@
     <None Include="Arkanoid\Assets\Fonts\font.fnt" />
     <None Include="Arkanoid\Assets\Shaders\holographic_brick.hlsl" />
   </ItemGroup>
+  <ItemGroup>
+    <Media Include="Arkanoid\Assets\Sounds\brick_unbrickable.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+    <Media Include="Arkanoid\Assets\Sounds\bounce_ball.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+    <Media Include="Arkanoid\Assets\Sounds\brick_destroyed.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+    <Media Include="Arkanoid\Assets\Sounds\brick_double.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+    <Media Include="Arkanoid\Assets\Sounds\bgmusic.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+    <Media Include="Arkanoid\Assets\Sounds\select.wav">
+      <Filter>Resource Files</Filter>
+    </Media>
+  </ItemGroup>
 </Project>
