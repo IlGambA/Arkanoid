@@ -10,6 +10,11 @@
 #include <algorithm> 
 #include <filesystem> 
 #include <set>
+#include <windows.h>
+
+#ifdef PlaySound
+#undef PlaySound
+#endif
 
 // Helper per controllo errori FMOD (invariato)
 inline void FMOD_ERRCHECK(FMOD_RESULT result, const char* file, int line) {

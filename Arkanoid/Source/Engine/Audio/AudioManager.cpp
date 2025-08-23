@@ -121,11 +121,11 @@ ChannelId AudioManager::PlaySound(const std::string& filePath, float initialVolu
 
     if (channel) {
         // Imposta volume iniziale
-        result = channel->setVolume(std::max(0.0f, std::min(1.0f, initialVolume)));
+        result = channel->setVolume((std::max)(0.0f, (std::min)(1.0f, initialVolume)));
         ERRCHECK(result);
 
         // Imposta pan iniziale
-        result = channel->setPan(std::max(-1.0f, std::min(1.0f, initialPan)));
+        result = channel->setPan((std::max)(-1.0f, (std::min)(1.0f, initialPan)));
         ERRCHECK(result);
 
         // Ora fallo partire
@@ -163,7 +163,7 @@ bool AudioManager::SetChannelVolume(ChannelId id, float volume) {
     FMOD::Channel* channel = GetChannel(id);
     if (!channel) return false;
     // Clamp volume [0.0, 1.0]
-    volume = std::max(0.0f, std::min(1.0f, volume));
+    volume = (std::max)(0.0f, (std::min)(1.0f, volume));
     FMOD_RESULT result = channel->setVolume(volume);
     ERRCHECK(result);
     return result == FMOD_OK;
@@ -173,7 +173,7 @@ bool AudioManager::SetChannelPan(ChannelId id, float pan) {
     FMOD::Channel* channel = GetChannel(id);
     if (!channel) return false;
     // Clamp pan [-1.0, 1.0]
-    pan = std::max(-1.0f, std::min(1.0f, pan));
+    pan = (std::max)(-1.0f, (std::min)(1.0f, pan));
     FMOD_RESULT result = channel->setPan(pan);
     ERRCHECK(result);
     return result == FMOD_OK;
