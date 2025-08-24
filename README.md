@@ -1,93 +1,80 @@
-# stefano-gambarin
+# Arkanoid - Graphics Programming Project
 
+This repository contains a clone of the classic Arkanoid game, developed in C++ and DirectX 11 as a project for the Graphics Programming course. The game implements modern architecture, shader-based rendering, and an advanced audio system through FMOD library integration.
 
+## Key Features
 
-## Getting started
+### Graphics and Rendering
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **DirectX 11 Rendering Engine**: The core of the project is a custom renderer based on D3D11, which handles device initialization, swap chain, render targets, and rendering states.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Shader-Based Rendering (HLSL)**: All graphics are managed through HLSL 5.0 shaders, including shaders for solid color objects, textured objects, and text rendering.
 
-## Add your files
+- **Holographic Effect for Bricks**: Bricks don't simply disappear, but use a special holographic shader that creates a dissolve effect based on a noise texture (Perlin noise).
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **Instanced Rendering**: To efficiently render a large number of bricks, the game uses instanced rendering. Each brick's data (position, color, dissolve state) is sent to the GPU in a single buffer, minimizing draw calls.
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/mastergamedev-vr/student-2425/graphicsprogramming/stefano-gambarin.git
-git branch -M main
-git push -uf origin main
-```
+- **Particle System**: The ball leaves a particle trail to enhance visual impact and give a sense of speed, managed through a simple particle system with additive blending.
 
-## Integrate with your tools
+- **Aspect Ratio Management**: The renderer maintains a virtual aspect ratio (1600x900) independent of window resolution, adding black bars (letterboxing/pillarboxing) when necessary to avoid distortions.
 
-- [ ] [Set up project integrations](https://gitlab.com/mastergamedev-vr/student-2425/graphicsprogramming/stefano-gambarin/-/settings/integrations)
+- **Text Rendering**: Text is rendered using a font texture and description file (.fnt), allowing clean and performant rendering of scores, lives, and on-screen messages.
 
-## Collaborate with your team
+### Gameplay
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- **Classic Arkanoid Mechanics**: Includes paddle movement, ball launching, and brick destruction.
 
-## Test and Deploy
+- **Advanced Ball Physics**: The ball's bounce angle on the paddle depends on the impact point, giving the player greater control over trajectory.
 
-Use the built-in continuous integration in GitLab.
+- **Procedural Level Generation**: For each new level (or at the start of a new game), brick layout is procedurally generated with random number of rows and columns (within defined limits).
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+- **Different Brick Types**:
+  - **Normal**: Destroyed with one hit
+  - **Double Life**: Require two hits to be destroyed and change color after the first hit
+  - **Indestructible**: Cannot be destroyed and serve as fixed obstacles
 
-***
+- **Scoring and Lives System**: Player gains points for each destroyed brick and loses a life if the ball exits the screen. Game ends when lives are exhausted.
 
-# Editing this README
+### Audio (FMOD)
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- **FMOD Core API Integration**: The audio system is managed through a custom AudioManager that encapsulates FMOD functionality.
+  
+  *Note: This class was reused and adapted from a previous project for the Sound Programming course.*
 
-## Suggestions for a good README
+- **In-Memory (Sample) and Streaming Audio**: The audio manager distinguishes between sound effects (SFX), loaded entirely in memory for instant playback, and background music (BGM), loaded as streams to reduce RAM usage.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- **Dynamic Sound Effects**: Sound effects are present for ball collisions (with walls, paddle, and bricks), for destroying different brick types, and for losing a life.
 
-## Name
-Choose a self-explaining name for your project.
+- **Background Music**: A musical track accompanies gameplay, set to loop.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Software Architecture
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- **Scene Structure**: Game flow is managed by a scene system (MainMenuLevel, GameLevel, ScoreLevel), which allows separation of main menu logic, gameplay, and final screen.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **Modern Resource Management**: The code makes extensive use of smart pointers (`std::unique_ptr`, `std::shared_ptr`) and `wrl::ComPtr` for automatic memory management and DirectX COM resources.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- **Centralized Configuration**: All main game parameters (speed, dimensions, colors, file paths) are defined in the `GameConfig.h` file for easy modification and balancing.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Game Controls
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Main Menu / Score Screen
+- **UP ARROW / DOWN ARROW**: Navigate between menu options
+- **ENTER**: Select highlighted option
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### In Game
+- **LEFT ARROW / RIGHT ARROW**: Move paddle
+- **SPACE**: Launch ball at level start or after losing a life
+- **ESC**: Close application at any time
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Technical Requirements
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- DirectX 11
+- FMOD Core API
+- C++17 compatible compiler
+- Visual Studio (recommended)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Building the Project
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. Clone the repository
+2. Open the solution file in Visual Studio
+3. Build and run
