@@ -93,7 +93,7 @@ void GameLevel::OnEnter()
     m_textGpuInfo = std::make_unique<Text>(
         m_game->GetRenderer()->GetDevice(),
         m_game->GetRenderer()->GetDeviceContext(),
-        32,
+        128,
         m_game->GetFont(),
         text1,
         0.0f,
